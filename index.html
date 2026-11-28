@@ -1,0 +1,2408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AetherOS — Futuristic Mobile Operating System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --os-bg: #0b0d14;
+      --surface: rgba(24, 27, 38, 0.78);
+      --surface-solid: #161923;
+      --surface-elevated: rgba(38, 43, 59, 0.85);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.45);
+      --dock-bg: rgba(255, 255, 255, 0.16);
+      --card-bg: rgba(30, 34, 48, 0.82);
+      --input-bg: rgba(15, 18, 28, 0.75);
+      --shadow-os: 0 30px 90px -15px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255,255,255,0.12);
+    }
+
+    .light-mode {
+      --os-bg: #f1f5f9;
+      --surface: rgba(255, 255, 255, 0.82);
+      --surface-solid: #ffffff;
+      --surface-elevated: rgba(241, 245, 249, 0.92);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-glass: rgba(15, 23, 42, 0.1);
+      --accent: #4f46e5;
+      --accent-glow: rgba(79, 70, 229, 0.3);
+      --dock-bg: rgba(255, 255, 255, 0.55);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --input-bg: rgba(241, 245, 249, 0.95);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      width: 100vw;
+      background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090a0f 55%, #050608 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--text-primary);
+    }
+
+    /* Ambient desktop backdrop glow */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -30px) scale(1.12); }
+    }
+
+    /* Hardware Smartphone Chassis */
+    .phone-chassis {
+      position: relative;
+      z-index: 10;
+      width: 396px;
+      height: 844px;
+      max-height: 92vh;
+      max-width: 94vw;
+      flex-shrink: 0;
+      border-radius: 56px;
+      padding: 13px;
+      background: linear-gradient(145deg, #3a3f52 0%, #171922 30%, #0e1016 70%, #2c3142 100%);
+      box-shadow:
+        0 40px 100px -10px rgba(0, 0, 0, 0.9),
+        inset 0 0 2px 1px rgba(255, 255, 255, 0.35),
+        inset 0 0 12px rgba(0, 0, 0, 0.8);
+      transition: all 0.4s var(--spring-ease);
+    }
+
+    /* Side Hardware Buttons */
+    .hw-btn {
+      position: absolute;
+      background: linear-gradient(90deg, #2b3040, #161821);
+      border-radius: 4px;
+      box-shadow: -1px 0 2px rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .hw-btn:active { transform: scaleX(0.7); }
+    .hw-silent { left: -3px; top: 115px; width: 3px; height: 28px; }
+    .hw-vol-up { left: -3px; top: 165px; width: 3px; height: 54px; }
+    .hw-vol-down { left: -3px; top: 232px; width: 3px; height: 54px; }
+    .hw-power { right: -3px; top: 185px; width: 3px; height: 78px; box-shadow: 1px 0 2px rgba(255,255,255,0.2); }
+
+    /* Inner OLED Display - Strict Containment */
+    .phone-screen {
+      position: relative !important;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 44px;
+      overflow: hidden !important;
+      contain: layout paint size;
+      background: #000;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    /* Mobile Full-Viewport Adaptive Scaling */
+    @media (max-width: 480px) {
+      .phone-chassis {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        max-width: 100vw;
+        border-radius: 0;
+        padding: 0;
+        background: #000;
+        box-shadow: none;
+      }
+      .phone-screen {
+        border-radius: 0;
+      }
+      .hw-btn, .ambient-orb, .desktop-hint {
+        display: none !important;
+      }
+    }
+
+    /* Wallpapers */
+    .wallpaper-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      background-size: 200% 200%;
+      transition: opacity 0.6s ease, transform 0.6s var(--spring-ease);
+      animation: gradientShift 16s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .wp-nebula {
+      background-image: radial-gradient(circle at 20% 20%, #7c3aed 0%, transparent 50%),
+                        radial-gradient(circle at 80% 30%, #2563eb 0%, transparent 55%),
+                        radial-gradient(circle at 50% 85%, #db2777 0%, transparent 55%),
+                        linear-gradient(135deg, #090d16 0%, #17153b 100%);
+    }
+    .wp-aurora {
+      background-image: radial-gradient(circle at 15% 25%, #10b981 0%, transparent 50%),
+                        radial-gradient(circle at 85% 20%, #06b6d4 0%, transparent 50%),
+                        radial-gradient(circle at 50% 85%, #3b82f6 0%, transparent 60%),
+                        linear-gradient(160deg, #04131c 0%, #0b2538 100%);
+    }
+    .wp-sunset {
+      background-image: radial-gradient(circle at 30% 20%, #f97316 0%, transparent 55%),
+                        radial-gradient(circle at 80% 45%, #e11d48 0%, transparent 55%),
+                        radial-gradient(circle at 20% 85%, #7e22ce 0%, transparent 60%),
+                        linear-gradient(145deg, #1e0b2b 0%, #451029 100%);
+    }
+    .wp-midnight {
+      background-image: radial-gradient(circle at 50% 0%, #334155 0%, transparent 60%),
+                        radial-gradient(circle at 80% 80%, #1e293b 0%, transparent 50%),
+                        linear-gradient(180deg, #020617 0%, #0f172a 100%);
+    }
+    .wp-cyber {
+      background-image: radial-gradient(circle at 10% 15%, #ec4899 0%, transparent 45%),
+                        radial-gradient(circle at 90% 80%, #06b6d4 0%, transparent 50%),
+                        linear-gradient(135deg, #090514 0%, #1a103c 100%);
+    }
+    .wp-silk {
+      background-image: radial-gradient(circle at 25% 25%, #a5b4fc 0%, transparent 55%),
+                        radial-gradient(circle at 75% 30%, #fbcfe8 0%, transparent 55%),
+                        radial-gradient(circle at 50% 85%, #bae6fd 0%, transparent 60%),
+                        linear-gradient(135deg, #e0e7ff 0%, #f8fafc 100%);
+    }
+
+    /* Dynamic Island */
+    .dynamic-island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 116px;
+      height: 32px;
+      background: #000000;
+      border-radius: 24px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 11px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255,255,255,0.08);
+      transition: all 0.42s var(--bounce-ease);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .dynamic-island.expanded {
+      width: 344px;
+      height: 82px;
+      border-radius: 32px;
+      padding: 12px 18px;
+    }
+
+    .dynamic-island.music-active:not(.expanded) {
+      width: 168px;
+    }
+
+    /* Music Equalizer Bars */
+    .eq-bar {
+      width: 3px;
+      height: 10px;
+      background: #38bdf8;
+      border-radius: 2px;
+      animation: eqPulse 0.8s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; background: #818cf8; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; background: #c084fc; }
+    .eq-bar:nth-child(4) { animation-delay: 0.15s; background: #38bdf8; }
+    .paused .eq-bar { animation-play-state: paused; height: 4px !important; }
+
+    @keyframes eqPulse {
+      0% { height: 4px; }
+      100% { height: 14px; }
+    }
+
+    /* Glassmorphism Utilities */
+    .glass-panel {
+      background: var(--surface);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--border-glass);
+    }
+
+    .glass-dock {
+      background: var(--dock-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    /* App Icon Spring Interactions */
+    .app-icon-btn {
+      transition: transform 0.28s var(--bounce-ease), filter 0.2s ease;
+    }
+    .app-icon-btn:hover {
+      transform: scale(1.08) translateY(-2px);
+    }
+    .app-icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* App Window Layer */
+    .app-window {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 35;
+      background: var(--surface-solid);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      padding-top: 48px;
+      padding-bottom: 24px;
+      transform: scale(0.86);
+      opacity: 0;
+      pointer-events: none;
+      border-radius: 44px;
+      overflow: hidden;
+      transition: transform 0.38s var(--spring-ease), opacity 0.28s ease;
+    }
+
+    .app-window.open {
+      transform: scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Home Screen - Strictly Contained Inside .phone-screen */
+    #homeScreen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 54px 18px 26px;
+      overflow: hidden;
+      transition: opacity 0.35s ease, transform 0.35s var(--spring-ease);
+    }
+
+    #homeScreen.is-locked {
+      display: none !important;
+    }
+
+    /* Lock Screen - Strictly Contained Inside .phone-screen */
+    #lockScreen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 60px 22px 32px;
+      background-color: #090d16;
+      overflow: hidden;
+      transition: transform 0.5s var(--spring-ease), opacity 0.38s ease, visibility 0.38s ease;
+    }
+
+    #lockScreen.unlocked {
+      transform: translateY(-100%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Control Center Shade */
+    .control-center {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 55;
+      background: rgba(10, 12, 20, 0.76);
+      backdrop-filter: blur(32px) saturate(180%);
+      -webkit-backdrop-filter: blur(32px) saturate(180%);
+      padding: 56px 20px 30px;
+      overflow-y: auto;
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.42s var(--spring-ease), opacity 0.3s ease;
+    }
+
+    .control-center.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Spotlight Search Modal */
+    .spotlight-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 48;
+      background: rgba(10, 12, 20, 0.75);
+      backdrop-filter: blur(26px);
+      padding: 64px 20px 24px;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+      transition: all 0.28s var(--spring-ease);
+    }
+    .spotlight-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* Recent Apps Multitasking Switcher */
+    .recents-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 46;
+      background: rgba(8, 10, 18, 0.84);
+      backdrop-filter: blur(24px);
+      padding: 64px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .recents-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Brightness Overlay */
+    .brightness-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+      transition: opacity 0.15s ease;
+    }
+
+    /* Screen Off / Sleep Overlay */
+    .sleep-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 75;
+      transition: opacity 0.3s ease;
+    }
+    .sleep-overlay.sleeping {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Custom Scrollbars inside Apps */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom Range Sliders */
+    input[type="range"].os-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255,255,255,0.2);
+      height: 36px;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    input[type="range"].os-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 0;
+      height: 36px;
+      box-shadow: -300px 0 0 300px #ffffff;
+    }
+
+    /* Camera Flash Animation */
+    @keyframes shutterFlash {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .flash-active {
+      animation: shutterFlash 0.35s ease-out forwards;
+    }
+
+    /* Toast Notification */
+    .os-toast {
+      position: absolute;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      transition: all 0.35s var(--bounce-ease);
+    }
+    .os-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Background Glows for Desktop -->
+  <div class="ambient-orb w-96 h-96 bg-indigo-600 top-10 left-10"></div>
+  <div class="ambient-orb w-96 h-96 bg-fuchsia-600 bottom-10 right-10" style="animation-delay: -5s;"></div>
+
+  <!-- Hardware Smartphone Frame -->
+  <div class="phone-chassis" id="phoneChassis">
+    <!-- Hardware Side Buttons -->
+    <div class="hw-btn hw-silent" title="Silent Mode Toggle" onclick="toggleMute()"></div>
+    <div class="hw-btn hw-vol-up" title="Volume Up" onclick="adjustVolume(10)"></div>
+    <div class="hw-btn hw-vol-down" title="Volume Down" onclick="adjustVolume(-10)"></div>
+    <div class="hw-btn hw-power" title="Power / Lock Screen" onclick="toggleSleepOrLock()"></div>
+
+    <!-- Inner Display Screen -->
+    <div class="phone-screen" id="phoneScreen">
+
+      <!-- Wallpaper Layer -->
+      <div id="wallpaperLayer" class="wallpaper-layer wp-nebula"></div>
+
+      <!-- Brightness Dimmer Layer -->
+      <div id="brightnessOverlay" class="brightness-overlay"></div>
+
+      <!-- Sleep / Screen Off Layer -->
+      <div id="sleepOverlay" class="sleep-overlay flex items-center justify-center" onclick="wakeScreen()">
+        <span class="text-xs text-slate-600 tracking-widest uppercase">Tap to Wake</span>
+      </div>
+
+      <!-- System Toast Notification -->
+      <div id="osToast" class="os-toast px-4 py-2 rounded-full bg-slate-900/90 border border-white/15 text-white text-xs font-medium shadow-xl backdrop-blur-xl flex items-center gap-2">
+        <span id="toastDot" class="w-2 h-2 rounded-full bg-indigo-400"></span>
+        <span id="toastMsg">Notification</span>
+      </div>
+
+      <!-- Top Status Bar -->
+      <header id="statusBar" class="absolute top-0 inset-x-0 h-12 px-6 flex items-center justify-between z-50 text-white text-xs font-semibold cursor-pointer" onclick="handleStatusBarClick(event)">
+        <div class="flex items-center gap-1.5">
+          <span id="statusTime" class="tracking-tight text-[13px]">18:55</span>
+          <span id="airplaneBadge" class="hidden text-amber-400 text-[10px]">✈</span>
+        </div>
+
+        <!-- Right Status Icons -->
+        <div class="flex items-center gap-2">
+          <span id="signalText" class="text-[10px] font-bold tracking-wider opacity-90">5G</span>
+          <!-- Wi-Fi Icon -->
+          <svg id="wifiStatusIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
+          </svg>
+          <!-- Battery Indicator -->
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] opacity-90">94%</span>
+            <div class="w-5 h-2.5 rounded-[3px] border border-white/60 p-[1.5px] flex items-center">
+              <div class="h-full w-[90%] bg-emerald-400 rounded-[1.5px]"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Island -->
+      <div id="dynamicIsland" class="dynamic-island" onclick="toggleDynamicIsland(event)">
+        <!-- Compact View -->
+        <div id="islandCompact" class="w-full flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div id="islandAlbumMini" class="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-pink-500 hidden items-center justify-center text-[9px] font-bold text-white">♪</div>
+            <div class="w-2.5 h-2.5 rounded-full bg-[#111524] border border-slate-800 relative">
+              <div class="w-1 h-1 rounded-full bg-indigo-500/60 absolute top-0.5 left-0.5"></div>
+            </div>
+          </div>
+          <!-- Audio Equalizer (visible when music active) -->
+          <div id="islandEq" class="hidden items-end gap-[2px] h-3.5 paused">
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+            <div class="eq-bar"></div>
+          </div>
+        </div>
+
+        <!-- Expanded View -->
+        <div id="islandExpanded" class="hidden w-full items-center justify-between text-white">
+          <div class="flex items-center gap-3 overflow-hidden">
+            <div id="islandArtLarge" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-xl shadow-lg shrink-0">🎧</div>
+            <div class="truncate">
+              <div id="islandTrackTitle" class="text-xs font-bold truncate">Midnight Nebula</div>
+              <div id="islandTrackArtist" class="text-[11px] text-slate-400 truncate">Aether Synth Collective</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="event.stopPropagation(); prevTrack()" class="p-1.5 hover:bg-white/10 rounded-full">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button onclick="event.stopPropagation(); togglePlayMusic()" class="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center">
+              <svg id="islandPlayIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button onclick="event.stopPropagation(); nextTrack()" class="p-1.5 hover:bg-white/10 rounded-full">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LOCK SCREEN ================= -->
+      <section id="lockScreen" class="lock-screen text-white">
+        <!-- Dedicated Opaque Lock Screen Wallpaper Layer -->
+        <div id="lockWallpaperLayer" class="wallpaper-layer wp-nebula pointer-events-none"></div>
+        <div class="absolute inset-0 bg-black/25 pointer-events-none"></div>
+
+        <!-- Top Minimalist Date & Clock -->
+        <div class="relative z-10 mt-8 text-center select-none">
+          <div id="lockDate" class="text-xs font-semibold tracking-[0.18em] text-white/80 uppercase">Saturday, November 28</div>
+          <div id="lockClock" class="text-[82px] leading-none font-bold tracking-tight mt-2 drop-shadow-md">18:55</div>
+          <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-[11px] font-medium text-white/90">
+            <span>🌙</span>
+            <span>9°C • Clear</span>
+          </div>
+        </div>
+
+        <!-- Clean Minimalist Lock Status / PIN Pad -->
+        <div class="relative z-10 my-auto flex flex-col items-center justify-center">
+          <div id="lockMinimalHint" class="text-center space-y-1 opacity-75">
+            <div class="text-xs font-medium tracking-wide">AetherOS Locked</div>
+            <div class="text-[11px] text-white/60">2 unread messages</div>
+          </div>
+
+          <!-- PIN Pad Modal (Hidden until requested) -->
+          <div id="pinPadContainer" class="hidden flex-col items-center bg-slate-950/85 backdrop-blur-2xl rounded-3xl p-4 border border-white/15 w-full max-w-[270px] shadow-2xl">
+            <div class="text-xs font-medium text-white/80 mb-2">Enter Passcode (1234)</div>
+            <div id="pinDots" class="flex gap-3 mb-4">
+              <span class="w-3 h-3 rounded-full border border-white/60"></span>
+              <span class="w-3 h-3 rounded-full border border-white/60"></span>
+              <span class="w-3 h-3 rounded-full border border-white/60"></span>
+              <span class="w-3 h-3 rounded-full border border-white/60"></span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 w-full">
+              <button onclick="enterPinDigit('1')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">1</button>
+              <button onclick="enterPinDigit('2')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">2</button>
+              <button onclick="enterPinDigit('3')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">3</button>
+              <button onclick="enterPinDigit('4')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">4</button>
+              <button onclick="enterPinDigit('5')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">5</button>
+              <button onclick="enterPinDigit('6')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">6</button>
+              <button onclick="enterPinDigit('7')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">7</button>
+              <button onclick="enterPinDigit('8')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">8</button>
+              <button onclick="enterPinDigit('9')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">9</button>
+              <button onclick="togglePinPad(false)" class="h-11 rounded-2xl text-xs text-white/70 hover:text-white">Cancel</button>
+              <button onclick="enterPinDigit('0')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">0</button>
+              <button onclick="clearPin()" class="h-11 rounded-2xl text-xs text-white/70 hover:text-white">⌫</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Biometric & PIN Unlock Controls -->
+        <div class="relative z-10 flex flex-col items-center gap-3">
+          <div class="flex items-center justify-between w-full px-4">
+            <!-- Flashlight Quick Action -->
+            <button onclick="toggleFlashlight(this)" class="w-11 h-11 rounded-full bg-white/12 backdrop-blur-md border border-white/15 flex items-center justify-center hover:bg-white/20 transition" title="Flashlight">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </button>
+
+            <!-- Biometric Fingerprint Unlock Button -->
+            <button onclick="biometricUnlock()" class="group relative w-16 h-16 rounded-full bg-white/12 backdrop-blur-xl border border-white/25 flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition" title="Tap to Unlock with Biometrics">
+              <svg id="bioIcon" class="w-8 h-8 text-white group-hover:text-indigo-300 transition" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+              </svg>
+            </button>
+
+            <!-- Camera Quick Action -->
+            <button onclick="unlockAndOpen('camera')" class="w-11 h-11 rounded-full bg-white/12 backdrop-blur-md border border-white/15 flex items-center justify-center hover:bg-white/20 transition" title="Open Camera">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3 text-[11px] text-white/75">
+            <button onclick="biometricUnlock()" class="hover:text-white underline-offset-2 hover:underline">Tap Fingerprint to Unlock</button>
+            <span>•</span>
+            <button onclick="togglePinPad(true)" class="hover:text-white underline-offset-2 hover:underline">Use PIN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HOME SCREEN ================= -->
+      <main id="homeScreen" class="is-locked">
+
+        <!-- Top Widget Row (Clock / Weather + Quick Quote/Stats) -->
+        <div class="grid grid-cols-2 gap-3 mt-1">
+          <div class="p-3.5 rounded-3xl bg-white/12 backdrop-blur-xl border border-white/20 text-white shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-white/75">Naaldwijk</span>
+              <span class="text-base">🌤️</span>
+            </div>
+            <div class="text-2xl font-bold mt-1">9°C</div>
+            <div class="text-[11px] text-white/80 mt-0.5">Partly Cloudy • H:11° L:5°</div>
+          </div>
+
+          <div onclick="openApp('notes')" class="p-3.5 rounded-3xl bg-white/12 backdrop-blur-xl border border-white/20 text-white shadow-lg cursor-pointer hover:bg-white/18 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Quick Note</span>
+              <span class="text-xs opacity-75">↗</span>
+            </div>
+            <div id="homeNotePreview" class="text-xs font-medium mt-1.5 line-clamp-2 text-white/95">Welcome to AetherOS! Tap here to jot down ideas...</div>
+          </div>
+        </div>
+
+        <!-- Main App Icon Grid -->
+        <div class="grid grid-cols-4 gap-y-5 gap-x-3 my-auto py-2">
+          <!-- Settings -->
+          <button onclick="openApp('settings')" class="app-icon-btn flex flex-col items-center gap-1.5">
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-gradient-to-br from-slate-600 to-slate-800 border border-white/25 shadow-lg flex items-center justify-center text-white">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">Settings</span>
+          </button>
+
+          <!-- Messages -->
+          <button onclick="openApp('messages')" class="app-icon-btn relative flex flex-col items-center gap-1.5">
+            <span id="msgAppBadge" class="absolute -top-1 right-1.5 z-10 min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow-md">2</span>
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-gradient-to-br from-emerald-400 to-teal-600 border border-white/25 shadow-lg flex items-center justify-center text-white">
+              <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">Messages</span>
+          </button>
+
+          <!-- Notes -->
+          <button onclick="openApp('notes')" class="app-icon-btn flex flex-col items-center gap-1.5">
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-gradient-to-br from-amber-400 to-orange-500 border border-white/25 shadow-lg flex items-center justify-center text-white">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">Notes</span>
+          </button>
+
+          <!-- Music -->
+          <button onclick="openApp('music')" class="app-icon-btn flex flex-col items-center gap-1.5">
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-gradient-to-br from-pink-500 via-rose-500 to-violet-600 border border-white/25 shadow-lg flex items-center justify-center text-white">
+              <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">Music</span>
+          </button>
+
+          <!-- Calculator -->
+          <button onclick="openApp('calculator')" class="app-icon-btn flex flex-col items-center gap-1.5">
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-gradient-to-br from-zinc-800 to-neutral-950 border border-white/25 shadow-lg flex items-center justify-center text-amber-400">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">Calculator</span>
+          </button>
+
+          <!-- Browser -->
+          <button onclick="openApp('browser')" class="app-icon-btn flex flex-col items-center gap-1.5">
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-gradient-to-br from-sky-400 to-blue-600 border border-white/25 shadow-lg flex items-center justify-center text-white">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">AetherWeb</span>
+          </button>
+
+          <!-- Camera -->
+          <button onclick="openApp('camera')" class="app-icon-btn flex flex-col items-center gap-1.5">
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-gradient-to-br from-indigo-500 to-purple-700 border border-white/25 shadow-lg flex items-center justify-center text-white">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">Camera</span>
+          </button>
+
+          <!-- Gallery -->
+          <button onclick="openApp('gallery')" class="app-icon-btn relative flex flex-col items-center gap-1.5">
+            <span id="galleryCountBadge" class="absolute -top-1 right-1.5 z-10 min-w-[20px] h-5 px-1.5 rounded-full bg-indigo-500 text-white text-[10px] font-bold flex items-center justify-center shadow-md">3</span>
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-gradient-to-br from-fuchsia-500 via-purple-500 to-indigo-500 border border-white/25 shadow-lg flex items-center justify-center text-white">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">Gallery</span>
+          </button>
+        </div>
+
+        <!-- Spotlight Search Pill -->
+        <div class="flex justify-center mb-2">
+          <button onclick="openSpotlight()" class="px-4 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-xl border border-white/20 text-white/90 text-xs font-medium flex items-center gap-2 shadow transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Search</span>
+          </button>
+        </div>
+
+        <!-- Persistent Frosted Dock -->
+        <div class="glass-dock rounded-[30px] p-2.5 flex items-center justify-around mb-1">
+          <button onclick="openApp('messages')" class="app-icon-btn w-12 h-12 p-2.5 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-md flex items-center justify-center">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+          </button>
+          <button onclick="openApp('browser')" class="app-icon-btn w-12 h-12 p-2.5 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-md flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          </button>
+          <button onclick="openApp('music')" class="app-icon-btn w-12 h-12 p-2.5 rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 text-white shadow-md flex items-center justify-center">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          </button>
+          <button onclick="openApp('camera')" class="app-icon-btn w-12 h-12 p-2.5 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-700 text-white shadow-md flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+        </div>
+      </main>
+
+      <!-- ================= MINI-APP WINDOWS ================= -->
+
+      <!-- 1. SETTINGS APP -->
+      <div id="app-settings" class="app-window">
+        <div class="px-5 pb-3 border-b border-[var(--border-glass)] flex items-center justify-between">
+          <h1 class="text-xl font-bold tracking-tight">Settings</h1>
+          <button onclick="closeActiveApp()" class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-400">Done</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-5 no-scrollbar">
+          <!-- Device Profile Card -->
+          <div class="p-4 rounded-3xl bg-[var(--card-bg)] border border-[var(--border-glass)] flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-fuchsia-500 flex items-center justify-center text-white font-bold text-lg shadow">Æ</div>
+            <div>
+              <div class="font-bold text-sm">AetherPhone 16 Pro</div>
+              <div class="text-xs text-[var(--text-secondary)]">AetherOS 2.6 • Quantum Neural Core</div>
+            </div>
+          </div>
+
+          <!-- Appearance & Lock -->
+          <div class="rounded-3xl bg-[var(--card-bg)] border border-[var(--border-glass)] divide-y divide-[var(--border-glass)]">
+            <div class="p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">🌓</span>
+                <div>
+                  <div class="text-sm font-semibold">Light Appearance</div>
+                  <div class="text-[11px] text-[var(--text-secondary)]">Switch between Dark & Light UI</div>
+                </div>
+              </div>
+              <button id="settingsThemeToggle" onclick="toggleTheme()" class="w-12 h-7 rounded-full bg-slate-700 p-1 transition relative">
+                <span id="settingsThemeKnob" class="block w-5 h-5 rounded-full bg-white transition-transform"></span>
+              </button>
+            </div>
+
+            <div class="p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">🔒</span>
+                <div>
+                  <div class="text-sm font-semibold">Lock Screen</div>
+                  <div class="text-[11px] text-[var(--text-secondary)]">Return to biometric lock screen</div>
+                </div>
+              </div>
+              <button onclick="lockDevice()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-400 text-xs font-semibold hover:bg-rose-500/30">Lock Now</button>
+            </div>
+          </div>
+
+          <!-- Wallpaper Selector -->
+          <div class="p-4 rounded-3xl bg-[var(--card-bg)] border border-[var(--border-glass)]">
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-3">Dynamic Wallpapers</div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="setWallpaper('wp-nebula')" class="h-16 rounded-2xl wp-nebula border-2 border-white/40 hover:scale-105 transition flex items-end p-1.5"><span class="text-[10px] font-semibold text-white">Nebula</span></button>
+              <button onclick="setWallpaper('wp-aurora')" class="h-16 rounded-2xl wp-aurora border-2 border-white/20 hover:scale-105 transition flex items-end p-1.5"><span class="text-[10px] font-semibold text-white">Aurora</span></button>
+              <button onclick="setWallpaper('wp-sunset')" class="h-16 rounded-2xl wp-sunset border-2 border-white/20 hover:scale-105 transition flex items-end p-1.5"><span class="text-[10px] font-semibold text-white">Solaris</span></button>
+              <button onclick="setWallpaper('wp-midnight')" class="h-16 rounded-2xl wp-midnight border-2 border-white/20 hover:scale-105 transition flex items-end p-1.5"><span class="text-[10px] font-semibold text-white">Obsidian</span></button>
+              <button onclick="setWallpaper('wp-cyber')" class="h-16 rounded-2xl wp-cyber border-2 border-white/20 hover:scale-105 transition flex items-end p-1.5"><span class="text-[10px] font-semibold text-white">Cyber</span></button>
+              <button onclick="setWallpaper('wp-silk')" class="h-16 rounded-2xl wp-silk border-2 border-white/20 hover:scale-105 transition flex items-end p-1.5"><span class="text-[10px] font-semibold text-slate-900">Silk</span></button>
+            </div>
+          </div>
+
+          <!-- Display & Sound Sliders -->
+          <div class="p-4 rounded-3xl bg-[var(--card-bg)] border border-[var(--border-glass)] space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Display Brightness</span>
+                <span id="settingsBrightVal">100%</span>
+              </div>
+              <input id="settingsBrightSlider" type="range" min="25" max="100" value="100" oninput="setBrightness(this.value)" class="w-full accent-indigo-500 cursor-pointer">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span>Synth Audio Volume</span>
+                <span id="settingsVolVal">75%</span>
+              </div>
+              <input id="settingsVolSlider" type="range" min="0" max="100" value="75" oninput="setVolume(this.value)" class="w-full accent-indigo-500 cursor-pointer">
+            </div>
+          </div>
+
+          <!-- About Phone Specs -->
+          <div class="p-4 rounded-3xl bg-[var(--card-bg)] border border-[var(--border-glass)] space-y-2 text-xs">
+            <div class="font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">About Phone</div>
+            <div class="flex justify-between"><span class="text-[var(--text-secondary)]">OS Version</span><span class="font-semibold">AetherOS 2.6 (Build 26A94)</span></div>
+            <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Processor</span><span class="font-semibold">Aether A19 Bionic 3nm</span></div>
+            <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Memory / Storage</span><span class="font-semibold">16 GB LPDDR5X / 512 GB</span></div>
+            <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Display</span><span class="font-semibold">6.3" Super Retina LTPO 120Hz</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. MESSAGES APP -->
+      <div id="app-messages" class="app-window">
+        <!-- Contact List View -->
+        <div id="msgListView" class="flex-1 flex flex-col overflow-hidden">
+          <div class="px-5 pb-3 border-b border-[var(--border-glass)] flex items-center justify-between">
+            <h1 class="text-xl font-bold tracking-tight">Messages</h1>
+            <span class="text-xs text-indigo-400 font-semibold">3 Contacts</span>
+          </div>
+          <div id="contactList" class="flex-1 overflow-y-auto p-3 space-y-2 no-scrollbar"></div>
+        </div>
+
+        <!-- Chat Thread View -->
+        <div id="msgThreadView" class="hidden flex-1 flex-col overflow-hidden">
+          <div class="px-4 pb-2.5 border-b border-[var(--border-glass)] flex items-center gap-3">
+            <button onclick="backToContacts()" class="p-1.5 rounded-full hover:bg-white/10 text-indigo-400 font-bold text-sm">← Back</button>
+            <div id="chatAvatar" class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold text-xs">EV</div>
+            <div>
+              <div id="chatContactName" class="text-sm font-bold leading-tight">Elena Vance</div>
+              <div id="chatContactStatus" class="text-[10px] text-emerald-400">Online</div>
+            </div>
+          </div>
+          <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar"></div>
+          <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-[var(--border-glass)] flex items-center gap-2">
+            <input id="chatInput" type="text" placeholder="iMessage / AetherChat..." class="flex-1 px-4 py-2.5 rounded-full bg-[var(--input-bg)] border border-[var(--border-glass)] text-xs focus:outline-none focus:border-indigo-500" />
+            <button type="submit" class="w-9 h-9 rounded-full bg-indigo-500 hover:bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow">↑</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 3. NOTES APP -->
+      <div id="app-notes" class="app-window">
+        <!-- Notes List -->
+        <div id="notesListView" class="flex-1 flex flex-col overflow-hidden">
+          <div class="px-5 pb-3 border-b border-[var(--border-glass)] flex items-center justify-between">
+            <h1 class="text-xl font-bold tracking-tight">Notes</h1>
+            <button onclick="createNewNote()" class="px-3 py-1.5 rounded-full bg-amber-500 text-white text-xs font-bold shadow hover:bg-amber-600">+ New</button>
+          </div>
+          <div class="px-4 pt-3">
+            <input id="noteSearchInput" type="text" oninput="renderNotesList()" placeholder="Search notes..." class="w-full px-3.5 py-2 rounded-2xl bg-[var(--input-bg)] border border-[var(--border-glass)] text-xs focus:outline-none" />
+          </div>
+          <div id="notesContainer" class="flex-1 overflow-y-auto p-4 space-y-2.5 no-scrollbar"></div>
+        </div>
+
+        <!-- Note Editor -->
+        <div id="noteEditorView" class="hidden flex-1 flex-col overflow-hidden">
+          <div class="px-4 pb-2.5 border-b border-[var(--border-glass)] flex items-center justify-between">
+            <button onclick="saveAndCloseNote()" class="text-xs font-bold text-amber-400">← All Notes</button>
+            <button onclick="deleteCurrentNote()" class="text-xs font-semibold text-rose-400 hover:underline">Delete</button>
+          </div>
+          <div class="flex-1 flex flex-col p-4 gap-2">
+            <input id="noteTitleInput" type="text" placeholder="Note Title" oninput="autoSaveNote()" class="text-lg font-bold bg-transparent focus:outline-none border-b border-[var(--border-glass)] pb-2" />
+            <textarea id="noteBodyInput" placeholder="Start writing..." oninput="autoSaveNote()" class="flex-1 bg-transparent text-xs leading-relaxed resize-none focus:outline-none mt-1"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. MUSIC PLAYER APP -->
+      <div id="app-music" class="app-window">
+        <div class="px-5 pb-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-widest text-pink-400">Aether Synth Audio</span>
+          <span class="text-[11px] text-[var(--text-secondary)]">WebAudio Engine</span>
+        </div>
+
+        <div class="flex-1 flex flex-col items-center justify-between p-5">
+          <!-- Album Cover -->
+          <div id="musicCoverArt" class="w-52 h-52 rounded-[32px] bg-gradient-to-br from-violet-600 via-fuchsia-600 to-indigo-600 shadow-2xl border border-white/20 flex flex-col items-center justify-center text-white relative overflow-hidden transition-transform duration-500">
+            <div class="text-5xl mb-2" id="musicEmoji">🌌</div>
+            <div class="text-[10px] uppercase tracking-widest opacity-80">Spatial Synth</div>
+          </div>
+
+          <!-- Track Info -->
+          <div class="text-center w-full mt-2">
+            <h2 id="musicTitle" class="text-lg font-bold truncate">Midnight Nebula</h2>
+            <p id="musicArtist" class="text-xs text-[var(--text-secondary)]">Aether Synth Collective</p>
+          </div>
+
+          <!-- Progress Scrubber -->
+          <div class="w-full space-y-1">
+            <input id="musicProgress" type="range" min="0" max="100" value="25" oninput="seekMusic(this.value)" class="w-full accent-pink-500 cursor-pointer h-1.5">
+            <div class="flex justify-between text-[10px] text-[var(--text-secondary)] font-mono">
+              <span id="musicCurrentTime">0:42</span>
+              <span id="musicDuration">2:48</span>
+            </div>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="flex items-center justify-center gap-6 my-1">
+            <button onclick="prevTrack()" class="p-3 rounded-full hover:bg-white/10 transition">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button onclick="togglePlayMusic()" id="musicMainPlayBtn" class="w-16 h-16 rounded-full bg-gradient-to-tr from-pink-500 to-violet-600 text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition">
+              <svg id="musicMainPlayIcon" class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button onclick="nextTrack()" class="p-3 rounded-full hover:bg-white/10 transition">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+
+          <!-- Playlist Queue -->
+          <div id="musicTrackList" class="w-full rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)] p-2 space-y-1 max-h-28 overflow-y-auto no-scrollbar"></div>
+        </div>
+      </div>
+
+      <!-- 5. CALCULATOR APP -->
+      <div id="app-calculator" class="app-window bg-neutral-950 text-white">
+        <div class="flex-1 flex flex-col justify-end p-5">
+          <div id="calcHistory" class="text-right text-sm text-neutral-400 h-6 truncate font-mono"></div>
+          <div id="calcDisplay" class="text-right text-5xl font-light tracking-tight py-3 truncate">0</div>
+
+          <div class="grid grid-cols-4 gap-3 mt-2">
+            <button onclick="calcClear()" class="h-14 rounded-full bg-neutral-400 text-black font-semibold text-lg active:opacity-75">AC</button>
+            <button onclick="calcToggleSign()" class="h-14 rounded-full bg-neutral-400 text-black font-semibold text-lg active:opacity-75">±</button>
+            <button onclick="calcPercent()" class="h-14 rounded-full bg-neutral-400 text-black font-semibold text-lg active:opacity-75">%</button>
+            <button onclick="calcOperator('/')" class="h-14 rounded-full bg-amber-500 text-white font-semibold text-xl active:opacity-75">÷</button>
+
+            <button onclick="calcDigit('7')" class="h-14 rounded-full bg-neutral-800 text-white font-medium text-xl active:bg-neutral-700">7</button>
+            <button onclick="calcDigit('8')" class="h-14 rounded-full bg-neutral-800 text-white font-medium text-xl active:bg-neutral-700">8</button>
+            <button onclick="calcDigit('9')" class="h-14 rounded-full bg-neutral-800 text-white font-medium text-xl active:bg-neutral-700">9</button>
+            <button onclick="calcOperator('*')" class="h-14 rounded-full bg-amber-500 text-white font-semibold text-xl active:opacity-75">×</button>
+
+            <button onclick="calcDigit('4')" class="h-14 rounded-full bg-neutral-800 text-white font-medium text-xl active:bg-neutral-700">4</button>
+            <button onclick="calcDigit('5')" class="h-14 rounded-full bg-neutral-800 text-white font-medium text-xl active:bg-neutral-700">5</button>
+            <button onclick="calcDigit('6')" class="h-14 rounded-full bg-neutral-800 text-white font-medium text-xl active:bg-neutral-700">6</button>
+            <button onclick="calcOperator('-')" class="h-14 rounded-full bg-amber-500 text-white font-semibold text-xl active:opacity-75">−</button>
+
+            <button onclick="calcDigit('1')" class="h-14 rounded-full bg-neutral-800 text-white font-medium text-xl active:bg-neutral-700">1</button>
+            <button onclick="calcDigit('2')" class="h-14 rounded-full bg-neutral-800 text-white font-medium text-xl active:bg-neutral-700">2</button>
+            <button onclick="calcDigit('3')" class="h-14 rounded-full bg-neutral-800 text-white font-medium text-xl active:bg-neutral-700">3</button>
+            <button onclick="calcOperator('+')" class="h-14 rounded-full bg-amber-500 text-white font-semibold text-xl active:opacity-75">+</button>
+
+            <button onclick="calcDigit('0')" class="col-span-2 h-14 rounded-full bg-neutral-800 text-white font-medium text-xl text-left pl-6 active:bg-neutral-700">0</button>
+            <button onclick="calcDecimal()" class="h-14 rounded-full bg-neutral-800 text-white font-medium text-xl active:bg-neutral-700">.</button>
+            <button onclick="calcEquals()" class="h-14 rounded-full bg-amber-500 text-white font-semibold text-xl active:opacity-75">=</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. BROWSER / AETHERWEB APP -->
+      <div id="app-browser" class="app-window">
+        <!-- Browser Top Bar -->
+        <div class="px-4 pb-2.5 border-b border-[var(--border-glass)] space-y-2">
+          <form onsubmit="navigateBrowser(event)" class="flex items-center gap-2">
+            <button type="button" onclick="browserBack()" class="p-1.5 rounded-xl bg-[var(--card-bg)] text-xs font-bold">←</button>
+            <div class="flex-1 flex items-center bg-[var(--input-bg)] border border-[var(--border-glass)] rounded-full px-3 py-1.5">
+              <span class="text-emerald-400 text-[10px] mr-1.5">🔒</span>
+              <input id="browserUrlInput" type="text" value="aether://home" class="w-full bg-transparent text-xs focus:outline-none" />
+            </div>
+            <button type="submit" class="px-2.5 py-1.5 rounded-full bg-sky-500 text-white text-xs font-semibold">Go</button>
+          </form>
+          <!-- Quick Bookmarks -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+            <button onclick="loadBrowserPage('aether://home')" class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 font-medium shrink-0">Portal</button>
+            <button onclick="loadBrowserPage('aether://news')" class="px-2.5 py-1 rounded-full bg-[var(--card-bg)] border border-[var(--border-glass)] shrink-0">Tech News</button>
+            <button onclick="loadBrowserPage('aether://space')" class="px-2.5 py-1 rounded-full bg-[var(--card-bg)] border border-[var(--border-glass)] shrink-0">Cosmos</button>
+            <button onclick="loadBrowserPage('aether://studio')" class="px-2.5 py-1 rounded-full bg-[var(--card-bg)] border border-[var(--border-glass)] shrink-0">Design Lab</button>
+          </div>
+        </div>
+
+        <!-- Rendered Web Page Viewport -->
+        <div id="browserViewport" class="flex-1 overflow-y-auto p-4 no-scrollbar"></div>
+      </div>
+
+      <!-- 7. CAMERA APP -->
+      <div id="app-camera" class="app-window bg-black text-white">
+        <div class="px-5 pb-2 flex items-center justify-between text-xs">
+          <span id="camModeLabel" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-semibold">STUDIO SIM</span>
+          <div class="flex gap-2">
+            <button onclick="cycleCameraFilter()" id="camFilterBtn" class="px-2.5 py-0.5 rounded-full bg-white/15 text-white">Filter: Vivid</button>
+          </div>
+        </div>
+
+        <!-- Viewfinder Area -->
+        <div class="relative flex-1 mx-3 my-2 rounded-3xl overflow-hidden bg-slate-900 border border-white/15 flex items-center justify-center">
+          <video id="cameraVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+          <canvas id="cameraCanvas" class="w-full h-full object-cover"></canvas>
+          <!-- Rule of Thirds Grid -->
+          <div class="absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3 opacity-25">
+            <div class="border-r border-b border-white"></div><div class="border-r border-b border-white"></div><div class="border-b border-white"></div>
+            <div class="border-r border-b border-white"></div><div class="border-r border-b border-white"></div><div class="border-b border-white"></div>
+            <div class="border-r border-white"></div><div class="border-r border-white"></div><div></div>
+          </div>
+          <!-- Flash Overlay -->
+          <div id="cameraFlash" class="absolute inset-0 bg-white opacity-0 pointer-events-none"></div>
+        </div>
+
+        <!-- Shutter & Gallery Controls -->
+        <div class="px-6 py-3 flex items-center justify-between">
+          <button onclick="openApp('gallery')" id="camThumbBtn" class="w-12 h-12 rounded-2xl bg-slate-800 border-2 border-white/40 overflow-hidden flex items-center justify-center text-xs">
+            🖼️
+          </button>
+
+          <button onclick="capturePhoto()" class="w-16 h-16 rounded-full border-4 border-white p-1 flex items-center justify-center active:scale-90 transition">
+            <span class="w-full h-full rounded-full bg-white block"></span>
+          </button>
+
+          <button onclick="toggleRealWebcam()" class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center text-xs font-semibold" title="Toggle Live Webcam">
+            📷
+          </button>
+        </div>
+      </div>
+
+      <!-- 8. GALLERY APP -->
+      <div id="app-gallery" class="app-window">
+        <div class="px-5 pb-3 border-b border-[var(--border-glass)] flex items-center justify-between">
+          <h1 class="text-xl font-bold tracking-tight">Photos</h1>
+          <button onclick="openApp('camera')" class="text-xs font-semibold text-indigo-400">+ Capture</button>
+        </div>
+        <div id="galleryGrid" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 gap-2.5 content-start no-scrollbar"></div>
+
+        <!-- Full Photo Lightbox -->
+        <div id="photoLightbox" class="hidden absolute inset-0 z-50 bg-black/95 flex flex-col justify-between p-5 pt-12">
+          <div class="flex justify-between items-center text-white">
+            <button onclick="closeLightbox()" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white/15">← Back</button>
+            <button onclick="deleteSelectedPhoto()" class="text-xs font-bold px-3 py-1.5 rounded-full bg-rose-500/25 text-rose-400">Delete</button>
+          </div>
+          <img id="lightboxImg" src="" alt="Captured" class="w-full max-h-[65%] object-contain rounded-2xl shadow-2xl mx-auto" />
+          <div id="lightboxCaption" class="text-center text-xs text-slate-400">Captured on AetherPhone</div>
+        </div>
+      </div>
+
+      <!-- ================= SPOTLIGHT SEARCH OVERLAY ================= -->
+      <div id="spotlightOverlay" class="spotlight-overlay">
+        <div class="flex items-center gap-2 bg-white/15 border border-white/25 rounded-2xl px-4 py-3 text-white">
+          <svg class="w-4 h-4 text-white/70" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="spotlightInput" type="text" oninput="filterSpotlight()" placeholder="Search apps, notes, or settings..." class="flex-1 bg-transparent text-sm focus:outline-none text-white placeholder-white/60" />
+          <button onclick="closeSpotlight()" class="text-xs text-white/80 font-semibold">Cancel</button>
+        </div>
+        <div id="spotlightResults" class="mt-4 space-y-2"></div>
+      </div>
+
+      <!-- ================= RECENT APPS SWITCHER ================= -->
+      <div id="recentsOverlay" class="recents-overlay text-white">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold">Active Apps</h2>
+          <button onclick="clearAllRecents()" class="text-xs px-3 py-1 rounded-full bg-white/15 hover:bg-white/25">Clear All</button>
+        </div>
+        <div id="recentsCards" class="flex-1 flex gap-4 overflow-x-auto items-center pb-4 no-scrollbar"></div>
+        <button onclick="closeRecents()" class="mx-auto px-5 py-2 rounded-full bg-white/15 text-xs font-semibold">Return Home</button>
+      </div>
+
+      <!-- ================= CONTROL CENTER SHADE ================= -->
+      <div id="controlCenter" class="control-center text-white">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-white/70">Control Center</span>
+          <button onclick="closeControlCenter()" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-xs">✕</button>
+        </div>
+
+        <!-- Connectivity & Quick Toggles Grid -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="p-3 rounded-3xl bg-white/12 border border-white/15 grid grid-cols-2 gap-2.5">
+            <button id="ccWifiBtn" onclick="toggleQuickSetting('wifi')" class="h-12 rounded-2xl bg-sky-500 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
+              <span>Wi-Fi</span>
+            </button>
+            <button id="ccBtBtn" onclick="toggleQuickSetting('bluetooth')" class="h-12 rounded-2xl bg-indigo-500 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
+              <span>Bluetooth</span>
+            </button>
+            <button id="ccAirBtn" onclick="toggleQuickSetting('airplane')" class="h-12 rounded-2xl bg-white/15 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
+              <span>Airplane</span>
+            </button>
+            <button id="ccDarkBtn" onclick="toggleTheme()" class="h-12 rounded-2xl bg-violet-500 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
+              <span>Theme</span>
+            </button>
+          </div>
+
+          <!-- Mini Media Player Widget -->
+          <div onclick="closeControlCenter(); openApp('music')" class="p-3.5 rounded-3xl bg-white/12 border border-white/15 flex flex-col justify-between cursor-pointer hover:bg-white/18">
+            <div class="flex items-center justify-between">
+              <span class="text-xl">🎧</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/30 text-pink-300 font-semibold">Synth</span>
+            </div>
+            <div>
+              <div id="ccTrackTitle" class="text-xs font-bold truncate">Midnight Nebula</div>
+              <div class="flex items-center gap-3 mt-2">
+                <button onclick="event.stopPropagation(); prevTrack()" class="text-xs opacity-80 hover:opacity-100">⏮</button>
+                <button onclick="event.stopPropagation(); togglePlayMusic()" id="ccPlayBtn" class="text-sm font-bold">▶</button>
+                <button onclick="event.stopPropagation(); nextTrack()" class="text-xs opacity-80 hover:opacity-100">⏭</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brightness & Volume Sliders -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="p-3.5 rounded-3xl bg-white/12 border border-white/15">
+            <div class="flex justify-between text-[11px] font-semibold mb-2">
+              <span>☀️ Brightness</span>
+              <span id="ccBrightText">100%</span>
+            </div>
+            <input id="ccBrightSlider" type="range" min="25" max="100" value="100" oninput="setBrightness(this.value)" class="os-slider w-full">
+          </div>
+
+          <div class="p-3.5 rounded-3xl bg-white/12 border border-white/15">
+            <div class="flex justify-between text-[11px] font-semibold mb-2">
+              <span>🔊 Volume</span>
+              <span id="ccVolText">75%</span>
+            </div>
+            <input id="ccVolSlider" type="range" min="0" max="100" value="75" oninput="setVolume(this.value)" class="os-slider w-full">
+          </div>
+        </div>
+
+        <!-- Bottom Action Strip -->
+        <div class="flex justify-between gap-3">
+          <button onclick="closeControlCenter(); lockDevice()" class="flex-1 py-3 rounded-2xl bg-white/12 border border-white/15 text-xs font-semibold hover:bg-white/20">🔒 Lock Screen</button>
+          <button onclick="closeControlCenter(); openApp('settings')" class="flex-1 py-3 rounded-2xl bg-white/12 border border-white/15 text-xs font-semibold hover:bg-white/20">⚙️ All Settings</button>
+        </div>
+      </div>
+
+      <!-- ================= GLOBAL HOME GESTURE PILL ================= -->
+      <div id="homeGestureZone" class="absolute bottom-0 inset-x-0 h-7 z-50 flex items-center justify-center cursor-pointer group" onclick="handleHomePillTap()" oncontextmenu="event.preventDefault(); openRecents()">
+        <div class="w-32 h-1.5 rounded-full bg-white/80 group-hover:bg-white group-hover:w-36 transition-all shadow"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tiny Centered Caption Below Phone -->
+  <div class="desktop-hint mt-3 text-center z-20 hidden lg:block text-[11px] text-slate-400">
+    AetherOS v2.6 • Tap status bar for Control Center • Double-tap Home pill for Multitasking
+  </div>
+
+  <script>
+    /* ==========================================================================
+       AetherOS Core State & Architecture
+       ========================================================================== */
+    const OSState = {
+      isLocked: true,
+      isSleeping: false,
+      darkMode: true,
+      wallpaper: 'wp-nebula',
+      brightness: 100,
+      volume: 75,
+      wifi: true,
+      bluetooth: true,
+      airplane: false,
+      activeApp: null,
+      recentApps: ['settings', 'messages', 'music'],
+      pinBuffer: '',
+      correctPin: '1234',
+      islandExpanded: false,
+      lastPillTap: 0
+    };
+
+    const APP_META = {
+      settings: { name: 'Settings', color: 'from-slate-600 to-slate-800', icon: '⚙️' },
+      messages: { name: 'Messages', color: 'from-emerald-400 to-teal-600', icon: '💬' },
+      notes: { name: 'Notes', color: 'from-amber-400 to-orange-500', icon: '📝' },
+      music: { name: 'Music', color: 'from-pink-500 to-violet-600', icon: '🎵' },
+      calculator: { name: 'Calculator', color: 'from-zinc-800 to-neutral-950', icon: '🧮' },
+      browser: { name: 'AetherWeb', color: 'from-sky-400 to-blue-600', icon: '🧭' },
+      camera: { name: 'Camera', color: 'from-indigo-500 to-purple-700', icon: '📷' },
+      gallery: { name: 'Gallery', color: 'from-fuchsia-500 to-indigo-500', icon: '🖼️' }
+    };
+
+    /* ==========================================================================
+       Clock & Real-Time System Updates
+       ========================================================================== */
+    function updateSystemClocks() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const timeStr = `${hours}:${mins}`;
+
+      document.getElementById('statusTime').textContent = timeStr;
+      document.getElementById('lockClock').textContent = timeStr;
+
+      const dateOptions = { weekday: 'long', month: 'long', day: 'numeric' };
+      document.getElementById('lockDate').textContent = now.toLocaleDateString('en-US', dateOptions);
+    }
+    setInterval(updateSystemClocks, 1000);
+    updateSystemClocks();
+
+    function showToast(msg, color = 'bg-indigo-400') {
+      const toast = document.getElementById('osToast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastDot').className = `w-2 h-2 rounded-full ${color}`;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    /* ==========================================================================
+       Lock Screen, Biometrics & PIN Security
+       ========================================================================== */
+    function biometricUnlock() {
+      const bioIcon = document.getElementById('bioIcon');
+      bioIcon.classList.add('text-emerald-400', 'scale-110');
+      setTimeout(() => {
+        OSState.isLocked = false;
+        document.getElementById('homeScreen').classList.remove('is-locked');
+        document.getElementById('lockScreen').classList.add('unlocked');
+        bioIcon.classList.remove('text-emerald-400', 'scale-110');
+        showToast('Unlocked via Biometric ID', 'bg-emerald-400');
+      }, 220);
+    }
+
+    function unlockAndOpen(appId) {
+      biometricUnlock();
+      setTimeout(() => openApp(appId), 260);
+    }
+
+    function lockDevice() {
+      closeActiveApp();
+      closeControlCenter();
+      closeRecents();
+      OSState.isLocked = true;
+      OSState.pinBuffer = '';
+      updatePinDots();
+      togglePinPad(false);
+      document.getElementById('lockScreen').classList.remove('unlocked');
+      document.getElementById('homeScreen').classList.add('is-locked');
+    }
+
+    function togglePinPad(show) {
+      const pad = document.getElementById('pinPadContainer');
+      const hint = document.getElementById('lockMinimalHint');
+      if (show) {
+        pad.classList.remove('hidden');
+        pad.classList.add('flex');
+        hint.classList.add('hidden');
+      } else {
+        pad.classList.add('hidden');
+        pad.classList.remove('flex');
+        hint.classList.remove('hidden');
+        OSState.pinBuffer = '';
+        updatePinDots();
+      }
+    }
+
+    function enterPinDigit(digit) {
+      if (OSState.pinBuffer.length >= 4) return;
+      OSState.pinBuffer += digit;
+      updatePinDots();
+      if (OSState.pinBuffer.length === 4) {
+        if (OSState.pinBuffer === OSState.correctPin) {
+          togglePinPad(false);
+          biometricUnlock();
+        } else {
+          showToast('Incorrect PIN (Hint: 1234)', 'bg-rose-500');
+          OSState.pinBuffer = '';
+          setTimeout(updatePinDots, 250);
+        }
+      }
+    }
+
+    function clearPin() {
+      OSState.pinBuffer = OSState.pinBuffer.slice(0, -1);
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.getElementById('pinDots').children;
+      for (let i = 0; i < 4; i++) {
+        dots[i].className = i < OSState.pinBuffer.length
+          ? 'w-3 h-3 rounded-full bg-white'
+          : 'w-3 h-3 rounded-full border border-white/60';
+      }
+    }
+
+    function toggleSleepOrLock() {
+      if (!OSState.isSleeping) {
+        OSState.isSleeping = true;
+        document.getElementById('sleepOverlay').classList.add('sleeping');
+        lockDevice();
+      } else {
+        wakeScreen();
+      }
+    }
+
+    function wakeScreen() {
+      OSState.isSleeping = false;
+      document.getElementById('sleepOverlay').classList.remove('sleeping');
+    }
+
+    function toggleFlashlight(btn) {
+      btn.classList.toggle('bg-amber-400');
+      btn.classList.toggle('text-black');
+      showToast(btn.classList.contains('bg-amber-400') ? 'Flashlight On' : 'Flashlight Off', 'bg-amber-400');
+    }
+
+    /* ==========================================================================
+       Navigation, App Launcher, Dynamic Island & Multitasking
+       ========================================================================== */
+    function openApp(appId) {
+      if (OSState.isLocked) return;
+      closeSpotlight();
+      closeRecents();
+      closeControlCenter();
+
+      if (OSState.activeApp && OSState.activeApp !== appId) {
+        document.getElementById(`app-${OSState.activeApp}`)?.classList.remove('open');
+      }
+
+      const win = document.getElementById(`app-${appId}`);
+      if (!win) return;
+
+      win.classList.add('open');
+      OSState.activeApp = appId;
+
+      // Track recent apps
+      OSState.recentApps = [appId, ...OSState.recentApps.filter(id => id !== appId)].slice(0, 5);
+
+      if (appId === 'camera') startCameraSimulation();
+      if (appId === 'gallery') renderGallery();
+      if (appId === 'notes') renderNotesList();
+    }
+
+    function closeActiveApp() {
+      if (!OSState.activeApp) return;
+      if (OSState.activeApp === 'camera') stopCameraSimulation();
+      document.getElementById(`app-${OSState.activeApp}`)?.classList.remove('open');
+      OSState.activeApp = null;
+    }
+
+    // Home Gesture Pill: Single tap goes Home, double-tap opens Recent Apps Switcher
+    function handleHomePillTap() {
+      if (OSState.isLocked) {
+        biometricUnlock();
+        return;
+      }
+      const now = Date.now();
+      if (now - OSState.lastPillTap < 320) {
+        openRecents();
+      } else {
+        if (document.getElementById('controlCenter').classList.contains('open')) {
+          closeControlCenter();
+        } else if (document.getElementById('spotlightOverlay').classList.contains('open')) {
+          closeSpotlight();
+        } else if (document.getElementById('recentsOverlay').classList.contains('open')) {
+          closeRecents();
+        } else {
+          closeActiveApp();
+        }
+      }
+      OSState.lastPillTap = now;
+    }
+
+    // Touch Swipe Up Gesture on Bottom Pill
+    let touchStartY = 0;
+    const gestureZone = document.getElementById('homeGestureZone');
+    gestureZone.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
+    gestureZone.addEventListener('touchend', e => {
+      const deltaY = touchStartY - e.changedTouches[0].clientY;
+      if (deltaY > 45) openRecents();
+      else if (deltaY > 15) handleHomePillTap();
+    });
+
+    function openRecents() {
+      if (OSState.isLocked) return;
+      closeActiveApp();
+      const container = document.getElementById('recentsCards');
+      container.innerHTML = '';
+
+      if (OSState.recentApps.length === 0) {
+        container.innerHTML = `<div class="w-full text-center text-xs text-slate-400">No recent apps running</div>`;
+      } else {
+        OSState.recentApps.forEach(appId => {
+          const meta = APP_META[appId];
+          const card = document.createElement('div');
+          card.className = 'w-48 h-80 shrink-0 rounded-3xl bg-slate-900/90 border border-white/20 p-4 flex flex-col justify-between shadow-2xl relative';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold flex items-center gap-1.5">${meta.icon} ${meta.name}</span>
+              <button onclick="event.stopPropagation(); dismissRecentApp('${appId}')" class="w-6 h-6 rounded-full bg-white/15 hover:bg-rose-500 text-xs flex items-center justify-center">✕</button>
+            </div>
+            <div onclick="openApp('${appId}')" class="flex-1 my-3 rounded-2xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-4xl cursor-pointer hover:scale-[1.02] transition">
+              ${meta.icon}
+            </div>
+            <button onclick="openApp('${appId}')" class="w-full py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold">Switch</button>
+          `;
+          container.appendChild(card);
+        });
+      }
+      document.getElementById('recentsOverlay').classList.add('open');
+    }
+
+    function dismissRecentApp(appId) {
+      OSState.recentApps = OSState.recentApps.filter(id => id !== appId);
+      openRecents();
+    }
+
+    function clearAllRecents() {
+      OSState.recentApps = [];
+      openRecents();
+    }
+
+    function closeRecents() {
+      document.getElementById('recentsOverlay').classList.remove('open');
+    }
+
+    /* Dynamic Island */
+    function toggleDynamicIsland(e) {
+      e.stopPropagation();
+      const island = document.getElementById('dynamicIsland');
+      const compact = document.getElementById('islandCompact');
+      const expanded = document.getElementById('islandExpanded');
+      OSState.islandExpanded = !OSState.islandExpanded;
+
+      if (OSState.islandExpanded) {
+        island.classList.add('expanded');
+        compact.classList.add('hidden');
+        expanded.classList.remove('hidden');
+        expanded.classList.add('flex');
+      } else {
+        island.classList.remove('expanded');
+        expanded.classList.add('hidden');
+        expanded.classList.remove('flex');
+        compact.classList.remove('hidden');
+      }
+    }
+
+    /* Control Center & System Settings */
+    function handleStatusBarClick(e) {
+      if (e.target.closest('#dynamicIsland')) return;
+      openControlCenter();
+    }
+
+    function openControlCenter() {
+      document.getElementById('controlCenter').classList.add('open');
+    }
+
+    function closeControlCenter() {
+      document.getElementById('controlCenter').classList.remove('open');
+    }
+
+    function toggleQuickSetting(key) {
+      OSState[key] = !OSState[key];
+      const wifiBtn = document.getElementById('ccWifiBtn');
+      const btBtn = document.getElementById('ccBtBtn');
+      const airBtn = document.getElementById('ccAirBtn');
+
+      wifiBtn.className = `h-12 rounded-2xl ${OSState.wifi ? 'bg-sky-500' : 'bg-white/15'} text-white flex flex-col items-center justify-center text-[10px] font-semibold transition`;
+      btBtn.className = `h-12 rounded-2xl ${OSState.bluetooth ? 'bg-indigo-500' : 'bg-white/15'} text-white flex flex-col items-center justify-center text-[10px] font-semibold transition`;
+      airBtn.className = `h-12 rounded-2xl ${OSState.airplane ? 'bg-amber-500' : 'bg-white/15'} text-white flex flex-col items-center justify-center text-[10px] font-semibold transition`;
+
+      document.getElementById('airplaneBadge').classList.toggle('hidden', !OSState.airplane);
+      document.getElementById('signalText').classList.toggle('hidden', OSState.airplane);
+      document.getElementById('wifiStatusIcon').style.opacity = OSState.wifi && !OSState.airplane ? '1' : '0.25';
+    }
+
+    function toggleTheme() {
+      OSState.darkMode = !OSState.darkMode;
+      document.getElementById('phoneScreen').classList.toggle('light-mode', !OSState.darkMode);
+      const knob = document.getElementById('settingsThemeKnob');
+      const toggle = document.getElementById('settingsThemeToggle');
+      if (!OSState.darkMode) {
+        knob.style.transform = 'translateX(20px)';
+        toggle.classList.replace('bg-slate-700', 'bg-indigo-500');
+      } else {
+        knob.style.transform = 'translateX(0px)';
+        toggle.classList.replace('bg-indigo-500', 'bg-slate-700');
+      }
+      showToast(OSState.darkMode ? 'Dark Mode Enabled' : 'Light Mode Enabled');
+    }
+
+    function setWallpaper(wpClass) {
+      const layer = document.getElementById('wallpaperLayer');
+      const lockLayer = document.getElementById('lockWallpaperLayer');
+      layer.className = `wallpaper-layer ${wpClass}`;
+      if (lockLayer) lockLayer.className = `wallpaper-layer ${wpClass} pointer-events-none`;
+      OSState.wallpaper = wpClass;
+      showToast('Wallpaper Updated');
+    }
+
+    function setBrightness(val) {
+      OSState.brightness = Number(val);
+      const darkness = (100 - OSState.brightness) / 115;
+      document.getElementById('brightnessOverlay').style.opacity = darkness;
+      document.getElementById('ccBrightText').textContent = `${val}%`;
+      document.getElementById('settingsBrightVal').textContent = `${val}%`;
+      document.getElementById('ccBrightSlider').value = val;
+      document.getElementById('settingsBrightSlider').value = val;
+    }
+
+    function setVolume(val) {
+      OSState.volume = Math.max(0, Math.min(100, Number(val)));
+      document.getElementById('ccVolText').textContent = `${OSState.volume}%`;
+      document.getElementById('settingsVolVal').textContent = `${OSState.volume}%`;
+      document.getElementById('ccVolSlider').value = OSState.volume;
+      document.getElementById('settingsVolSlider').value = OSState.volume;
+      if (masterGainNode) {
+        masterGainNode.gain.value = (OSState.volume / 100) * 0.22;
+      }
+    }
+
+    function adjustVolume(delta) {
+      setVolume(OSState.volume + delta);
+      showToast(`Volume: ${OSState.volume}%`, 'bg-sky-400');
+    }
+
+    function toggleMute() {
+      if (OSState.volume > 0) {
+        window._prevVol = OSState.volume;
+        setVolume(0);
+        showToast('Silent Mode On', 'bg-rose-400');
+      } else {
+        setVolume(window._prevVol || 75);
+        showToast('Ring Mode On', 'bg-emerald-400');
+      }
+    }
+
+    /* Spotlight Search */
+    function openSpotlight() {
+      const overlay = document.getElementById('spotlightOverlay');
+      overlay.classList.add('open');
+      const input = document.getElementById('spotlightInput');
+      input.value = '';
+      filterSpotlight();
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function closeSpotlight() {
+      document.getElementById('spotlightOverlay').classList.remove('open');
+    }
+
+    function filterSpotlight() {
+      const q = document.getElementById('spotlightInput').value.toLowerCase();
+      const results = document.getElementById('spotlightResults');
+      results.innerHTML = '';
+
+      Object.entries(APP_META).forEach(([id, meta]) => {
+        if (meta.name.toLowerCase().includes(q)) {
+          const item = document.createElement('button');
+          item.onclick = () => openApp(id);
+          item.className = 'w-full p-3 rounded-2xl bg-white/10 hover:bg-white/20 flex items-center gap-3 text-white text-left transition';
+          item.innerHTML = `
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-lg">${meta.icon}</span>
+            <div>
+              <div class="text-sm font-semibold">${meta.name}</div>
+              <div class="text-[11px] text-white/60">Application</div>
+            </div>
+          `;
+          results.appendChild(item);
+        }
+      });
+    }
+
+    /* ==========================================================================
+       MINI-APP 2: MESSAGES & AUTO-REPLY ENGINE
+       ========================================================================== */
+    const CONTACTS = [
+      {
+        id: 'elena',
+        name: 'Elena Vance',
+        initials: 'EV',
+        color: 'bg-emerald-500',
+        unread: 1,
+        replies: [
+          "That glassmorphism animation looks buttery smooth! ✨",
+          "Let's push the new AetherOS kernel update tonight.",
+          "Have you tried the WebAudio synth in the Music app yet?"
+        ],
+        messages: [
+          { from: 'them', text: 'Hey! Are we still testing the AetherOS build tonight? 🚀', time: '18:52' }
+        ]
+      },
+      {
+        id: 'marcus',
+        name: 'Marcus Chen',
+        initials: 'MC',
+        color: 'bg-indigo-500',
+        unread: 1,
+        replies: [
+          "Coffee tomorrow at 10? I want to show you my UI prototypes.",
+          "100% agreed—60fps transitions make all the difference.",
+          "Sending over the design tokens right now!"
+        ],
+        messages: [
+          { from: 'them', text: 'Did you check out the new Dynamic Island physics?', time: '17:30' }
+        ]
+      },
+      {
+        id: 'aria',
+        name: 'Aria AI Assistant',
+        initials: 'AI',
+        color: 'bg-fuchsia-600',
+        unread: 0,
+        replies: [
+          "I'm running locally on AetherOS Neural Core. How can I assist?",
+          "All systems nominal: 94% battery, 5G connected, zero background latency.",
+          "Tip: Double-tap the bottom home pill anytime to view active multitasking cards!"
+        ],
+        messages: [
+          { from: 'them', text: 'Welcome to AetherOS! Ask me anything about your device.', time: '12:00' }
+        ]
+      }
+    ];
+    let activeContactId = null;
+
+    function renderContacts() {
+      const list = document.getElementById('contactList');
+      list.innerHTML = '';
+      let totalUnread = 0;
+
+      CONTACTS.forEach(c => {
+        totalUnread += c.unread;
+        const lastMsg = c.messages[c.messages.length - 1];
+        const row = document.createElement('div');
+        row.onclick = () => openChatThread(c.id);
+        row.className = 'p-3.5 rounded-3xl bg-[var(--card-bg)] border border-[var(--border-glass)] flex items-center gap-3 cursor-pointer hover:border-indigo-500/50 transition';
+        row.innerHTML = `
+          <div class="w-11 h-11 rounded-full ${c.color} text-white font-bold text-sm flex items-center justify-center shrink-0">${c.initials}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-sm">${c.name}</span>
+              <span class="text-[10px] text-[var(--text-secondary)]">${lastMsg.time}</span>
+            </div>
+            <div class="text-xs text-[var(--text-secondary)] truncate mt-0.5">${lastMsg.text}</div>
+          </div>
+          ${c.unread > 0 ? `<span class="w-5 h-5 rounded-full bg-indigo-500 text-white text-[10px] font-bold flex items-center justify-center">${c.unread}</span>` : ''}
+        `;
+        list.appendChild(row);
+      });
+
+      const badge = document.getElementById('msgAppBadge');
+      badge.textContent = totalUnread;
+      badge.classList.toggle('hidden', totalUnread === 0);
+    }
+
+    function openChatThread(id) {
+      activeContactId = id;
+      const contact = CONTACTS.find(c => c.id === id);
+      contact.unread = 0;
+      renderContacts();
+
+      document.getElementById('msgListView').classList.add('hidden');
+      const thread = document.getElementById('msgThreadView');
+      thread.classList.remove('hidden');
+      thread.classList.add('flex');
+
+      document.getElementById('chatContactName').textContent = contact.name;
+      const av = document.getElementById('chatAvatar');
+      av.textContent = contact.initials;
+      av.className = `w-8 h-8 rounded-full ${contact.color} flex items-center justify-center text-white font-bold text-xs`;
+
+      renderChatMessages();
+    }
+
+    function backToContacts() {
+      activeContactId = null;
+      document.getElementById('msgThreadView').classList.add('hidden');
+      document.getElementById('msgThreadView').classList.remove('flex');
+      document.getElementById('msgListView').classList.remove('hidden');
+    }
+
+    function renderChatMessages() {
+      const contact = CONTACTS.find(c => c.id === activeContactId);
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = '';
+      contact.messages.forEach(m => {
+        const isMe = m.from === 'me';
+        const bubble = document.createElement('div');
+        bubble.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
+        bubble.innerHTML = `
+          <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed ${isMe ? 'bg-indigo-500 text-white rounded-br-sm' : 'bg-[var(--card-bg)] border border-[var(--border-glass)] rounded-bl-sm'}">
+            ${m.text}
+          </div>
+          <span class="text-[9px] text-[var(--text-secondary)] mt-0.5 px-1">${m.time}</span>
+        `;
+        box.appendChild(bubble);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text || !activeContactId) return;
+
+      const contact = CONTACTS.find(c => c.id === activeContactId);
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      contact.messages.push({ from: 'me', text, time });
+      input.value = '';
+      renderChatMessages();
+      renderContacts();
+
+      // Simulate typing & auto-reply
+      document.getElementById('chatContactStatus').textContent = 'Typing...';
+      setTimeout(() => {
+        const reply = contact.replies[Math.floor(Math.random() * contact.replies.length)];
+        contact.messages.push({ from: 'them', text: reply, time });
+        if (activeContactId === contact.id) {
+          document.getElementById('chatContactStatus').textContent = 'Online';
+          renderChatMessages();
+        } else {
+          contact.unread++;
+        }
+        renderContacts();
+      }, 1100);
+    }
+
+    renderContacts();
+
+    /* ==========================================================================
+       MINI-APP 3: NOTES APP (CRUD + LocalStorage Persistence)
+       ========================================================================== */
+    let notesData = JSON.parse(localStorage.getItem('aetheros_notes') || 'null') || [
+      { id: 1, title: 'Welcome to AetherOS ✨', body: 'Your notes are automatically saved in localStorage. Create, edit, search, or delete notes anytime!', updated: 'Today' },
+      { id: 2, title: 'Weekend Project Ideas', body: '1. Build a WebAudio synthesizer\n2. Design spatial glassmorphic widgets\n3. Test camera filters', updated: 'Yesterday' }
+    ];
+    let currentNoteId = null;
+
+    function persistNotes() {
+      localStorage.setItem('aetheros_notes', JSON.stringify(notesData));
+      const preview = document.getElementById('homeNotePreview');
+      if (notesData.length > 0) {
+        preview.textContent = `${notesData[0].title}: ${notesData[0].body}`;
+      } else {
+        preview.textContent = 'No notes yet. Tap to create one!';
+      }
+    }
+
+    function renderNotesList() {
+      const q = (document.getElementById('noteSearchInput')?.value || '').toLowerCase();
+      const container = document.getElementById('notesContainer');
+      container.innerHTML = '';
+
+      const filtered = notesData.filter(n => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-[var(--text-secondary)] py-10">No matching notes found.</div>`;
+        return;
+      }
+
+      filtered.forEach(note => {
+        const card = document.createElement('div');
+        card.onclick = () => openNoteEditor(note.id);
+        card.className = 'p-3.5 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)] cursor-pointer hover:border-amber-400/50 transition';
+        card.innerHTML = `
+          <div class="font-bold text-sm truncate">${note.title || 'Untitled Note'}</div>
+          <div class="text-xs text-[var(--text-secondary)] truncate mt-1">${note.body || 'No additional text'}</div>
+          <div class="text-[10px] text-amber-400/80 mt-1.5">${note.updated}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function createNewNote() {
+      const newNote = {
+        id: Date.now(),
+        title: '',
+        body: '',
+        updated: 'Just now'
+      };
+      notesData.unshift(newNote);
+      persistNotes();
+      openNoteEditor(newNote.id);
+    }
+
+    function openNoteEditor(id) {
+      currentNoteId = id;
+      const note = notesData.find(n => n.id === id);
+      if (!note) return;
+
+      document.getElementById('notesListView').classList.add('hidden');
+      const editor = document.getElementById('noteEditorView');
+      editor.classList.remove('hidden');
+      editor.classList.add('flex');
+
+      document.getElementById('noteTitleInput').value = note.title;
+      document.getElementById('noteBodyInput').value = note.body;
+    }
+
+    function autoSaveNote() {
+      const note = notesData.find(n => n.id === currentNoteId);
+      if (!note) return;
+      note.title = document.getElementById('noteTitleInput').value;
+      note.body = document.getElementById('noteBodyInput').value;
+      note.updated = 'Edited just now';
+      persistNotes();
+    }
+
+    function saveAndCloseNote() {
+      autoSaveNote();
+      document.getElementById('noteEditorView').classList.add('hidden');
+      document.getElementById('noteEditorView').classList.remove('flex');
+      document.getElementById('notesListView').classList.remove('hidden');
+      renderNotesList();
+    }
+
+    function deleteCurrentNote() {
+      notesData = notesData.filter(n => n.id !== currentNoteId);
+      persistNotes();
+      saveAndCloseNote();
+      showToast('Note Deleted', 'bg-rose-400');
+    }
+
+    persistNotes();
+
+    /* ==========================================================================
+       MINI-APP 4: MUSIC PLAYER + WEB AUDIO SYNTHESIZER
+       ========================================================================== */
+    const TRACKS = [
+      { title: 'Midnight Nebula', artist: 'Aether Synth Collective', emoji: '🌌', gradient: 'from-violet-600 via-fuchsia-600 to-indigo-600', freqs: [220, 277.18, 329.63, 440], duration: 168 },
+      { title: 'Aurora Horizon', artist: 'Nordic Ambient Lab', emoji: '🏔️', gradient: 'from-emerald-500 via-teal-600 to-cyan-700', freqs: [196, 246.94, 293.66, 392], duration: 194 },
+      { title: 'Solaris Drift', artist: 'Neon Echoes', emoji: '🌅', gradient: 'from-orange-500 via-rose-600 to-purple-800', freqs: [261.63, 329.63, 392.00, 523.25], duration: 152 }
+    ];
+    let currentTrackIdx = 0;
+    let isPlayingMusic = false;
+    let trackElapsed = 42;
+    let audioCtx = null;
+    let masterGainNode = null;
+    let synthInterval = null;
+
+    function initWebAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGainNode = audioCtx.createGain();
+        masterGainNode.gain.value = (OSState.volume / 100) * 0.22;
+        masterGainNode.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSynthPulse() {
+      if (!isPlayingMusic || !audioCtx) return;
+      const track = TRACKS[currentTrackIdx];
+      const freq = track.freqs[Math.floor(Math.random() * track.freqs.length)];
+      const osc = audioCtx.createOscillator();
+      const noteGain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      noteGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      noteGain.gain.exponentialRampToValueAtTime(0.35, audioCtx.currentTime + 0.15);
+      noteGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.1);
+
+      osc.connect(noteGain);
+      noteGain.connect(masterGainNode);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.15);
+    }
+
+    function togglePlayMusic() {
+      isPlayingMusic = !isPlayingMusic;
+      if (isPlayingMusic) {
+        initWebAudio();
+        playSynthPulse();
+        synthInterval = setInterval(playSynthPulse, 650);
+      } else {
+        clearInterval(synthInterval);
+      }
+      syncMusicUI();
+    }
+
+    function nextTrack() {
+      currentTrackIdx = (currentTrackIdx + 1) % TRACKS.length;
+      trackElapsed = 0;
+      syncMusicUI();
+    }
+
+    function prevTrack() {
+      currentTrackIdx = (currentTrackIdx - 1 + TRACKS.length) % TRACKS.length;
+      trackElapsed = 0;
+      syncMusicUI();
+    }
+
+    function seekMusic(val) {
+      const track = TRACKS[currentTrackIdx];
+      trackElapsed = Math.floor((val / 100) * track.duration);
+      updateMusicTimeLabels();
+    }
+
+    function formatSecs(s) {
+      const m = Math.floor(s / 60);
+      const rem = String(s % 60).padStart(2, '0');
+      return `${m}:${rem}`;
+    }
+
+    function updateMusicTimeLabels() {
+      const track = TRACKS[currentTrackIdx];
+      document.getElementById('musicCurrentTime').textContent = formatSecs(trackElapsed);
+      document.getElementById('musicDuration').textContent = formatSecs(track.duration);
+      document.getElementById('musicProgress').value = (trackElapsed / track.duration) * 100;
+    }
+
+    setInterval(() => {
+      if (isPlayingMusic) {
+        trackElapsed++;
+        if (trackElapsed >= TRACKS[currentTrackIdx].duration) nextTrack();
+        updateMusicTimeLabels();
+      }
+    }, 1000);
+
+    function syncMusicUI() {
+      const track = TRACKS[currentTrackIdx];
+      document.getElementById('musicTitle').textContent = track.title;
+      document.getElementById('musicArtist').textContent = track.artist;
+      document.getElementById('musicEmoji').textContent = track.emoji;
+      document.getElementById('musicCoverArt').className = `w-52 h-52 rounded-[32px] bg-gradient-to-br ${track.gradient} shadow-2xl border border-white/20 flex flex-col items-center justify-center text-white relative overflow-hidden transition-all duration-500 ${isPlayingMusic ? 'scale-105' : 'scale-100'}`;
+
+      // Sync Dynamic Island & Control Center
+      document.getElementById('islandTrackTitle').textContent = track.title;
+      document.getElementById('islandTrackArtist').textContent = track.artist;
+      document.getElementById('islandArtLarge').textContent = track.emoji;
+      document.getElementById('ccTrackTitle').textContent = track.title;
+      document.getElementById('ccPlayBtn').textContent = isPlayingMusic ? '⏸' : '▶';
+
+      const playSvg = isPlayingMusic
+        ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+      document.getElementById('musicMainPlayIcon').innerHTML = playSvg;
+      document.getElementById('islandPlayIcon').innerHTML = playSvg;
+
+      const island = document.getElementById('dynamicIsland');
+      const eq = document.getElementById('islandEq');
+      const miniArt = document.getElementById('islandAlbumMini');
+      if (isPlayingMusic) {
+        island.classList.add('music-active');
+        eq.classList.remove('hidden', 'paused');
+        eq.classList.add('flex');
+        miniArt.classList.remove('hidden');
+        miniArt.classList.add('flex');
+      } else {
+        eq.classList.add('paused');
+      }
+
+      // Render Queue
+      const list = document.getElementById('musicTrackList');
+      list.innerHTML = '';
+      TRACKS.forEach((t, idx) => {
+        const row = document.createElement('button');
+        row.onclick = () => { currentTrackIdx = idx; trackElapsed = 0; if (!isPlayingMusic) togglePlayMusic(); else syncMusicUI(); };
+        row.className = `w-full px-3 py-2 rounded-xl flex items-center justify-between text-xs ${idx === currentTrackIdx ? 'bg-pink-500/20 text-pink-400 font-bold' : 'hover:bg-white/5'}`;
+        row.innerHTML = `<span>${t.emoji} ${t.title}</span><span class="text-[10px] opacity-70">${formatSecs(t.duration)}</span>`;
+        list.appendChild(row);
+      });
+      updateMusicTimeLabels();
+    }
+    syncMusicUI();
+
+    /* ==========================================================================
+       MINI-APP 5: CALCULATOR APP
+       ========================================================================== */
+    let calcCurrent = '0';
+    let calcPrev = null;
+    let calcOp = null;
+    let calcResetNext = false;
+
+    function updateCalcScreen() {
+      document.getElementById('calcDisplay').textContent = calcCurrent;
+      document.getElementById('calcHistory').textContent = calcPrev !== null && calcOp ? `${calcPrev} ${calcOp}` : '';
+    }
+
+    function calcDigit(d) {
+      if (calcResetNext) {
+        calcCurrent = d;
+        calcResetNext = false;
+      } else {
+        calcCurrent = calcCurrent === '0' ? d : (calcCurrent.length < 10 ? calcCurrent + d : calcCurrent);
+      }
+      updateCalcScreen();
+    }
+
+    function calcDecimal() {
+      if (calcResetNext) {
+        calcCurrent = '0.';
+        calcResetNext = false;
+      } else if (!calcCurrent.includes('.')) {
+        calcCurrent += '.';
+      }
+      updateCalcScreen();
+    }
+
+    function calcClear() {
+      calcCurrent = '0';
+      calcPrev = null;
+      calcOp = null;
+      calcResetNext = false;
+      updateCalcScreen();
+    }
+
+    function calcToggleSign() {
+      calcCurrent = String(parseFloat(calcCurrent) * -1);
+      updateCalcScreen();
+    }
+
+    function calcPercent() {
+      calcCurrent = String(parseFloat(calcCurrent) / 100);
+      updateCalcScreen();
+    }
+
+    function calcOperator(op) {
+      if (calcOp && !calcResetNext) calcEquals();
+      calcPrev = parseFloat(calcCurrent);
+      calcOp = op;
+      calcResetNext = true;
+      updateCalcScreen();
+    }
+
+    function calcEquals() {
+      if (calcOp === null || calcPrev === null) return;
+      const curr = parseFloat(calcCurrent);
+      let res = 0;
+      if (calcOp === '+') res = calcPrev + curr;
+      if (calcOp === '-') res = calcPrev - curr;
+      if (calcOp === '*') res = calcPrev * curr;
+      if (calcOp === '/') res = curr === 0 ? 'Error' : calcPrev / curr;
+
+      calcCurrent = typeof res === 'number' ? String(Number(res.toFixed(6))) : res;
+      calcPrev = null;
+      calcOp = null;
+      calcResetNext = true;
+      updateCalcScreen();
+    }
+
+    /* ==========================================================================
+       MINI-APP 6: BROWSER / AETHERWEB
+       ========================================================================== */
+    const WEB_PAGES = {
+      'aether://home': `
+        <div class="space-y-4">
+          <div class="p-5 rounded-3xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-lg">
+            <div class="text-[10px] uppercase tracking-widest opacity-80">AetherWeb Portal</div>
+            <h2 class="text-xl font-bold mt-1">Explore the Spatial Web</h2>
+            <p class="text-xs text-white/85 mt-1">Fast, private, hardware-accelerated browsing inside AetherOS.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div onclick="loadBrowserPage('aether://news')" class="p-3.5 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)] cursor-pointer hover:border-sky-400">
+              <div class="text-xl mb-1">📰</div>
+              <div class="text-xs font-bold">Tech Dispatch</div>
+              <div class="text-[10px] text-[var(--text-secondary)]">AI & Quantum News</div>
+            </div>
+            <div onclick="loadBrowserPage('aether://space')" class="p-3.5 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)] cursor-pointer hover:border-sky-400">
+              <div class="text-xl mb-1">🪐</div>
+              <div class="text-xs font-bold">Cosmos Live</div>
+              <div class="text-[10px] text-[var(--text-secondary)]">Deep Space Telemetry</div>
+            </div>
+          </div>
+        </div>`,
+      'aether://news': `
+        <div class="space-y-3">
+          <h2 class="text-lg font-bold">Tech Dispatch</h2>
+          <article class="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)]">
+            <span class="text-[10px] font-bold text-sky-400 uppercase">Breakthrough</span>
+            <h3 class="font-bold text-sm mt-1">AetherOS 2.6 Introduces Zero-Latency WebAudio Synthesis</h3>
+            <p class="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">Developers can now run generative soundscapes and glassmorphic spring physics directly in a single portable document.</p>
+          </article>
+          <article class="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)]">
+            <span class="text-[10px] font-bold text-emerald-400 uppercase">Hardware</span>
+            <h3 class="font-bold text-sm mt-1">Next-Gen OLED Micro-Lens Arrays Reach 3,200 Nits</h3>
+            <p class="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">Outdoor legibility and HDR contrast hit record highs while cutting power draw by 28%.</p>
+          </article>
+        </div>`,
+      'aether://space': `
+        <div class="space-y-3">
+          <div class="p-5 rounded-3xl bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-900 text-white border border-white/15">
+            <div class="text-3xl mb-2">🚀</div>
+            <h2 class="text-lg font-bold">Orbital Telemetry Feed</h2>
+            <p class="text-xs text-slate-300 mt-1">ISS Altitude: 408 km • Velocity: 27,600 km/h</p>
+            <div class="mt-3 p-2.5 rounded-xl bg-white/10 text-[11px]">Next visible pass over Netherlands: Tonight at 21:14 CET</div>
+          </div>
+        </div>`,
+      'aether://studio': `
+        <div class="space-y-3">
+          <h2 class="text-lg font-bold">Aether Design Lab</h2>
+          <p class="text-xs text-[var(--text-secondary)]">Interactive CSS Glassmorphism & Spring Tokens active in this build:</p>
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-pink-500/20 to-indigo-500/20 border border-indigo-400/30 text-xs space-y-1">
+            <div>• Backdrop Blur: <code>24px saturate(180%)</code></div>
+            <div>• Spring Curve: <code>cubic-bezier(0.22, 1, 0.36, 1)</code></div>
+            <div>• Frame Rate: <code>60 FPS RequestAnimationFrame</code></div>
+          </div>
+        </div>`
+    };
+    let browserHistory = ['aether://home'];
+
+    function loadBrowserPage(url) {
+      document.getElementById('browserUrlInput').value = url;
+      const viewport = document.getElementById('browserViewport');
+      if (WEB_PAGES[url]) {
+        viewport.innerHTML = WEB_PAGES[url];
+      } else {
+        viewport.innerHTML = `
+          <div class="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)] space-y-2">
+            <div class="text-xs text-sky-400 font-semibold">AetherSearch Results for "${url}"</div>
+            <h3 class="font-bold text-sm">Showing instant local knowledge card</h3>
+            <p class="text-xs text-[var(--text-secondary)] leading-relaxed">You searched for <strong>${url}</strong>. Try visiting our built-in portals: <code>aether://news</code>, <code>aether://space</code>, or <code>aether://studio</code>.</p>
+          </div>
+        `;
+      }
+      if (browserHistory[browserHistory.length - 1] !== url) browserHistory.push(url);
+    }
+
+    function navigateBrowser(e) {
+      e.preventDefault();
+      loadBrowserPage(document.getElementById('browserUrlInput').value.trim());
+    }
+
+    function browserBack() {
+      if (browserHistory.length > 1) {
+        browserHistory.pop();
+        loadBrowserPage(browserHistory[browserHistory.length - 1]);
+      }
+    }
+    loadBrowserPage('aether://home');
+
+    /* ==========================================================================
+       MINI-APP 7 & 8: CAMERA VIEWFINDER + PHOTO GALLERY
+       ========================================================================== */
+    const CAM_FILTERS = [
+      { name: 'Vivid', css: 'contrast(1.15) saturate(1.3)' },
+      { name: 'Cyber', css: 'hue-rotate(45deg) contrast(1.25) saturate(1.4)' },
+      { name: 'Noir', css: 'grayscale(1) contrast(1.35)' },
+      { name: 'Warm', css: 'sepia(0.35) saturate(1.25)' }
+    ];
+    let camFilterIdx = 0;
+    let camAnimId = null;
+    let webcamStream = null;
+    let useWebcam = false;
+    let selectedPhotoIdx = null;
+
+    // Pre-populate Gallery with 3 generative SVG data-URI artworks
+    function makePresetArt(title, c1, c2, emoji) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="290" cy="110" r="65" fill="rgba(255,255,255,0.2)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="90">${emoji}</text><text x="24" y="370" fill="white" font-family="sans-serif" font-size="18" font-weight="bold">${title}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    let galleryPhotos = JSON.parse(localStorage.getItem('aetheros_photos') || 'null') || [
+      { src: makePresetArt('Neon Horizon', '#4f46e5', '#ec4899', '🌆'), date: 'Nov 28, 2026 • Vivid' },
+      { src: makePresetArt('Emerald Peaks', '#059669', '#0284c7', '🏔️'), date: 'Nov 27, 2026 • Natural' },
+      { src: makePresetArt('Cosmic Ring', '#7c3aed', '#1e1b4b', '🪐'), date: 'Nov 25, 2026 • Astro' }
+    ];
+
+    function updateGalleryBadge() {
+      document.getElementById('galleryCountBadge').textContent = galleryPhotos.length;
+    }
+    updateGalleryBadge();
+
+    function cycleCameraFilter() {
+      camFilterIdx = (camFilterIdx + 1) % CAM_FILTERS.length;
+      const f = CAM_FILTERS[camFilterIdx];
+      document.getElementById('camFilterBtn').textContent = `Filter: ${f.name}`;
+      document.getElementById('cameraCanvas').style.filter = f.css;
+      document.getElementById('cameraVideo').style.filter = f.css;
+    }
+
+    async function toggleRealWebcam() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('cameraCanvas');
+      if (!useWebcam && navigator.mediaDevices?.getUserMedia) {
+        try {
+          webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
+          video.srcObject = webcamStream;
+          video.classList.remove('hidden');
+          canvas.classList.add('hidden');
+          useWebcam = true;
+          document.getElementById('camModeLabel').textContent = 'LIVE WEBCAM';
+          showToast('Live Camera Connected', 'bg-emerald-400');
+        } catch (err) {
+          showToast('Webcam unavailable — using Studio Sim', 'bg-amber-400');
+        }
+      } else {
+        if (webcamStream) webcamStream.getTracks().forEach(t => t.stop());
+        webcamStream = null;
+        useWebcam = false;
+        video.classList.add('hidden');
+        canvas.classList.remove('hidden');
+        document.getElementById('camModeLabel').textContent = 'STUDIO SIM';
+      }
+    }
+
+    function startCameraSimulation() {
+      const canvas = document.getElementById('cameraCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = 360;
+      canvas.height = 480;
+      let t = 0;
+
+      function drawFrame() {
+        t += 0.025;
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.5, '#312e81');
+        grad.addColorStop(1, '#831843');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Animated Sun / Orb
+        const sunX = 180 + Math.sin(t) * 65;
+        const sunY = 170 + Math.cos(t * 0.8) * 25;
+        const orbGrad = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 90);
+        orbGrad.addColorStop(0, '#fde047');
+        orbGrad.addColorStop(0.4, '#f43f5e');
+        orbGrad.addColorStop(1, 'transparent');
+        ctx.fillStyle = orbGrad;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 90, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Mountain Silhouettes
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.moveTo(0, 480);
+        ctx.lineTo(0, 320);
+        ctx.lineTo(120, 230 + Math.sin(t * 0.5) * 6);
+        ctx.lineTo(240, 310);
+        ctx.lineTo(360, 210);
+        ctx.lineTo(360, 480);
+        ctx.closePath();
+        ctx.fill();
+
+        // Floating Particles
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        for (let i = 0; i < 14; i++) {
+          const px = ((i * 73 + t * 20) % canvas.width);
+          const py = ((i * 47 + Math.sin(t + i) * 30) % 300);
+          ctx.beginPath();
+          ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        camAnimId = requestAnimationFrame(drawFrame);
+      }
+      if (!camAnimId) drawFrame();
+    }
+
+    function stopCameraSimulation() {
+      if (camAnimId) {
+        cancelAnimationFrame(camAnimId);
+        camAnimId = null;
+      }
+      if (webcamStream) {
+        webcamStream.getTracks().forEach(t => t.stop());
+        webcamStream = null;
+        useWebcam = false;
+      }
+    }
+
+    function capturePhoto() {
+      const flash = document.getElementById('cameraFlash');
+      flash.classList.remove('flash-active');
+      void flash.offsetWidth;
+      flash.classList.add('flash-active');
+
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = 360;
+      tempCanvas.height = 480;
+      const tCtx = tempCanvas.getContext('2d');
+      tCtx.filter = CAM_FILTERS[camFilterIdx].css;
+
+      if (useWebcam) {
+        tCtx.drawImage(document.getElementById('cameraVideo'), 0, 0, 360, 480);
+      } else {
+        tCtx.drawImage(document.getElementById('cameraCanvas'), 0, 0, 360, 480);
+      }
+
+      const dataUrl = tempCanvas.toDataURL('image/jpeg', 0.85);
+      const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      galleryPhotos.unshift({
+        src: dataUrl,
+        date: `Captured at ${stamp} • ${CAM_FILTERS[camFilterIdx].name}`
+      });
+
+      try {
+        localStorage.setItem('aetheros_photos', JSON.stringify(galleryPhotos.slice(0, 12)));
+      } catch (e) {}
+
+      updateGalleryBadge();
+      document.getElementById('camThumbBtn').innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" />`;
+      showToast('Photo Saved to Gallery', 'bg-indigo-400');
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      grid.innerHTML = '';
+      galleryPhotos.forEach((photo, idx) => {
+        const card = document.createElement('div');
+        card.onclick = () => openPhotoLightbox(idx);
+        card.className = 'aspect-square rounded-2xl overflow-hidden bg-slate-800 border border-[var(--border-glass)] relative cursor-pointer group';
+        card.innerHTML = `
+          <img src="${photo.src}" alt="Gallery item" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openPhotoLightbox(idx) {
+      selectedPhotoIdx = idx;
+      const photo = galleryPhotos[idx];
+      document.getElementById('lightboxImg').src = photo.src;
+      document.getElementById('lightboxCaption').textContent = photo.date;
+      document.getElementById('photoLightbox').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('photoLightbox').classList.add('hidden');
+    }
+
+    function deleteSelectedPhoto() {
+      if (selectedPhotoIdx === null) return;
+      galleryPhotos.splice(selectedPhotoIdx, 1);
+      try {
+        localStorage.setItem('aetheros_photos', JSON.stringify(galleryPhotos));
+      } catch (e) {}
+      updateGalleryBadge();
+      closeLightbox();
+      renderGallery();
+      showToast('Photo Deleted', 'bg-rose-400');
+    }
+  </script>
+</body>
+</html>
