@@ -1438,7 +1438,7 @@
 
         <!-- Viewfinder Area -->
         <div class="relative flex-1 mx-3 my-2 rounded-3xl overflow-hidden bg-slate-900 border border-white/15 flex items-center justify-center">
-          <video id="cameraVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+          <video id="cameraVideo" autoplay playsinline muted class="hidden w-full h-full object-cover" style="transform: scaleX(-1);"></video>
           <canvas id="cameraCanvas" class="w-full h-full object-cover"></canvas>
           <!-- Rule of Thirds Grid -->
           <div class="absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3 opacity-25">
@@ -3530,7 +3530,11 @@
       tCtx.filter = CAM_FILTERS[camFilterIdx].css;
 
       if (useWebcam) {
+        tCtx.save();
+        tCtx.translate(tempCanvas.width, 0);
+        tCtx.scale(-1, 1);
         tCtx.drawImage(document.getElementById('cameraVideo'), 0, 0, 360, 480);
+        tCtx.restore();
       } else {
         tCtx.drawImage(document.getElementById('cameraCanvas'), 0, 0, 360, 480);
       }
