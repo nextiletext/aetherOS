@@ -209,7 +209,7 @@
       top: 11px;
       left: 50%;
       transform: translateX(-50%);
-      width: 116px;
+      width: 118px;
       height: 32px;
       background: #000000;
       border-radius: 24px;
@@ -218,21 +218,22 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 11px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255,255,255,0.08);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255,255,255,0.1);
       transition: all 0.42s var(--bounce-ease);
       cursor: pointer;
       overflow: hidden;
     }
 
     .dynamic-island.expanded {
-      width: 344px;
-      height: 82px;
-      border-radius: 32px;
-      padding: 12px 18px;
+      width: 348px;
+      height: 156px;
+      border-radius: 34px;
+      padding: 14px 16px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255,255,255,0.18);
     }
 
-    .dynamic-island.music-active:not(.expanded) {
-      width: 168px;
+    .dynamic-island.island-active:not(.expanded) {
+      width: 184px;
     }
 
     /* Music Equalizer Bars */
@@ -857,42 +858,101 @@
 
       <!-- Dynamic Island -->
       <div id="dynamicIsland" class="dynamic-island" onclick="toggleDynamicIsland(event)">
-        <!-- Compact View -->
-        <div id="islandCompact" class="w-full flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div id="islandAlbumMini" class="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-pink-500 hidden items-center justify-center text-[9px] font-bold text-white">♪</div>
-            <div class="w-2.5 h-2.5 rounded-full bg-[#111524] border border-slate-800 relative">
+        <!-- Compact Pill View -->
+        <div id="islandCompact" class="w-full flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div id="islandCompactLeftIcon" class="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-pink-500 hidden items-center justify-center text-[10px] font-bold text-white shrink-0">♪</div>
+            <div class="w-2.5 h-2.5 rounded-full bg-[#111524] border border-slate-800 relative shrink-0">
               <div class="w-1 h-1 rounded-full bg-indigo-500/60 absolute top-0.5 left-0.5"></div>
             </div>
+            <span id="islandCompactTitle" class="hidden text-[10px] font-bold text-white/90 truncate"></span>
           </div>
-          <!-- Audio Equalizer (visible when music active) -->
-          <div id="islandEq" class="hidden items-end gap-[2px] h-3.5 paused">
-            <div class="eq-bar"></div>
-            <div class="eq-bar"></div>
-            <div class="eq-bar"></div>
-            <div class="eq-bar"></div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="islandCompactRightBadge" class="hidden text-[10px] font-extrabold text-emerald-400"></span>
+            <!-- Audio Equalizer (visible when music or video playing) -->
+            <div id="islandEq" class="hidden items-end gap-[2px] h-3.5 paused">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
           </div>
         </div>
 
-        <!-- Expanded View -->
-        <div id="islandExpanded" class="hidden w-full items-center justify-between text-white">
-          <div class="flex items-center gap-3 overflow-hidden">
-            <div id="islandArtLarge" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-xl shadow-lg shrink-0">🎧</div>
-            <div class="truncate">
-              <div id="islandTrackTitle" class="text-xs font-bold truncate">Midnight Nebula</div>
-              <div id="islandTrackArtist" class="text-[11px] text-slate-400 truncate">Aether Synth Collective</div>
+        <!-- Expanded Interactive Live Hub View -->
+        <div id="islandExpanded" class="hidden w-full h-full flex-col justify-between text-white">
+          <!-- Top Context Switcher Pills -->
+          <div class="flex items-center justify-between gap-1 text-[10px] font-bold" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-1 bg-white/10 p-0.5 rounded-full">
+              <button onclick="setIslandMode('media')" id="islandMode-media" class="px-2.5 py-0.5 rounded-full bg-white text-black transition">Media</button>
+              <button onclick="setIslandMode('timer')" id="islandMode-timer" class="px-2.5 py-0.5 rounded-full text-white/75 hover:text-white transition">Timer</button>
+              <button onclick="setIslandMode('system')" id="islandMode-system" class="px-2.5 py-0.5 rounded-full text-white/75 hover:text-white transition">Quick</button>
+            </div>
+            <span id="islandContextBadge" class="text-[9px] uppercase tracking-wider text-indigo-300 font-semibold">Live Activity</span>
+          </div>
+
+          <!-- PANE 1: MEDIA & STREAMING CONTROLLER (Music / YouTube / TikTok) -->
+          <div id="islandPane-media" class="flex items-center justify-between gap-3 my-auto" onclick="event.stopPropagation()">
+            <div onclick="openIslandMediaSource()" class="flex items-center gap-3 overflow-hidden cursor-pointer group flex-1">
+              <div id="islandArtLarge" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center text-xl shadow-lg shrink-0 group-hover:scale-105 transition">🎧</div>
+              <div class="truncate">
+                <div id="islandTrackTitle" class="text-xs font-bold truncate group-hover:text-indigo-300 transition">Midnight Nebula</div>
+                <div id="islandTrackArtist" class="text-[11px] text-slate-400 truncate">Aether Synth Collective</div>
+                <div class="w-24 h-1 rounded-full bg-white/15 mt-1.5 overflow-hidden">
+                  <div id="islandMediaProgress" class="h-full w-1/3 bg-gradient-to-r from-indigo-400 to-pink-400 rounded-full transition-all"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="islandPrevMedia()" class="w-8 h-8 hover:bg-white/15 rounded-full flex items-center justify-center transition" title="Previous">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button onclick="islandToggleMedia()" class="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center hover:scale-105 active:scale-95 transition shadow" title="Play / Pause">
+                <svg id="islandPlayIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button onclick="islandNextMedia()" class="w-8 h-8 hover:bg-white/15 rounded-full flex items-center justify-center transition" title="Next">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button onclick="event.stopPropagation(); prevTrack()" class="p-1.5 hover:bg-white/10 rounded-full">
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+
+          <!-- PANE 2: LIVE FOCUS / COUNTDOWN TIMER -->
+          <div id="islandPane-timer" class="hidden items-center justify-between gap-2 my-auto" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/35 text-amber-300 flex items-center justify-center text-lg font-bold">⏱️</div>
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold">Focus Timer</div>
+                <div id="islandTimerDisplay" class="text-xl font-extrabold font-mono tracking-tight">05:00</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustIslandTimer(60)" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-bold">+1m</button>
+              <button onclick="toggleIslandTimer()" id="islandTimerStartBtn" class="px-3 py-1.5 rounded-xl bg-amber-400 text-black text-[11px] font-extrabold hover:bg-amber-300 transition">Start</button>
+              <button onclick="resetIslandTimer()" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-bold">↺</button>
+            </div>
+          </div>
+
+          <!-- PANE 3: QUICK LAUNCHER, TORCH, BATTERY & NOTE -->
+          <div id="islandPane-system" class="hidden items-center justify-between gap-2 my-auto" onclick="event.stopPropagation()">
+            <button onclick="toggleIslandTorch()" id="islandTorchBtn" class="flex-1 py-2.5 px-2 rounded-2xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1 text-[10px] font-semibold transition">
+              <span>🔦</span><span>Torch</span>
             </button>
-            <button onclick="event.stopPropagation(); togglePlayMusic()" class="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center">
-              <svg id="islandPlayIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <button onclick="toggleDynamicIsland(event); openApp('camera')" class="flex-1 py-2.5 px-2 rounded-2xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1 text-[10px] font-semibold transition">
+              <span>📷</span><span>Camera</span>
             </button>
-            <button onclick="event.stopPropagation(); nextTrack()" class="p-1.5 hover:bg-white/10 rounded-full">
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            <button onclick="toggleDynamicIsland(event); openApp('notes'); createNewNote()" class="flex-1 py-2.5 px-2 rounded-2xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1 text-[10px] font-semibold transition">
+              <span>📝</span><span>New Note</span>
             </button>
+            <button onclick="toggleCharger()" id="islandChargeBtn" class="flex-1 py-2.5 px-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex flex-col items-center gap-1 text-[10px] font-bold transition">
+              <span>⚡</span><span id="islandBattLabel">100%</span>
+            </button>
+          </div>
+
+          <!-- Bottom Quick App Bar inside Expanded Island -->
+          <div class="flex items-center justify-between text-[10px] text-white/60 pt-1 border-t border-white/10" onclick="event.stopPropagation()">
+            <span id="islandBottomStatus">Ready • Tap outside or pill to collapse</span>
+            <button onclick="toggleDynamicIsland(event)" class="text-white/80 hover:text-white font-bold">Collapse ▴</button>
           </div>
         </div>
       </div>
@@ -1926,96 +1986,7 @@
 
       <!-- ================= RECENT APPS SWITCHER ================= -->
       <div id="recentsOverlay" class="recents-overlay text-white">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-bold">Active Apps</h2>
-          <button onclick="clearAllRecents()" class="text-xs px-3 py-1 rounded-full bg-white/15 hover:bg-white/25">Clear All</button>
-        </div>
-        <div id="recentsCards" class="flex-1 flex gap-4 overflow-x-auto items-center pb-4 no-scrollbar"></div>
-        <button onclick="closeRecents()" class="mx-auto px-5 py-2 rounded-full bg-white/15 text-xs font-semibold">Return Home</button>
-      </div>
-
-      <!-- ================= CONTROL CENTER SHADE ================= -->
-      <div id="controlCenter" class="control-center text-white">
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-xs font-bold uppercase tracking-wider text-white/70">Control Center</span>
-          <button onclick="closeControlCenter()" class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-xs">✕</button>
-        </div>
-
-        <!-- Connectivity & Quick Toggles Grid -->
-        <div class="grid grid-cols-2 gap-3 mb-4">
-          <div class="p-3 rounded-3xl bg-white/12 border border-white/15 grid grid-cols-2 gap-2.5">
-            <button id="ccWifiBtn" onclick="toggleQuickSetting('wifi')" class="h-12 rounded-2xl bg-sky-500 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
-              <span>Wi-Fi</span>
-            </button>
-            <button id="ccBtBtn" onclick="toggleQuickSetting('bluetooth')" class="h-12 rounded-2xl bg-indigo-500 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
-              <span>Bluetooth</span>
-            </button>
-            <button id="ccAirBtn" onclick="toggleQuickSetting('airplane')" class="h-12 rounded-2xl bg-white/15 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
-              <span>Airplane</span>
-            </button>
-            <button id="ccDarkBtn" onclick="toggleTheme()" class="h-12 rounded-2xl bg-violet-500 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
-              <span>Theme</span>
-            </button>
-          </div>
-
-          <!-- Mini Media Player Widget -->
-          <div onclick="closeControlCenter(); openApp('music')" class="p-3.5 rounded-3xl bg-white/12 border border-white/15 flex flex-col justify-between cursor-pointer hover:bg-white/18">
-            <div class="flex items-center justify-between">
-              <span class="text-xl">🎧</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/30 text-pink-300 font-semibold">Synth</span>
-            </div>
-            <div>
-              <div id="ccTrackTitle" class="text-xs font-bold truncate">Midnight Nebula</div>
-              <div class="flex items-center gap-3 mt-2">
-                <button onclick="event.stopPropagation(); prevTrack()" class="text-xs opacity-80 hover:opacity-100">⏮</button>
-                <button onclick="event.stopPropagation(); togglePlayMusic()" id="ccPlayBtn" class="text-sm font-bold">▶</button>
-                <button onclick="event.stopPropagation(); nextTrack()" class="text-xs opacity-80 hover:opacity-100">⏭</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Brightness & Volume Sliders -->
-        <div class="grid grid-cols-2 gap-3 mb-4">
-          <div class="p-3.5 rounded-3xl bg-white/12 border border-white/15">
-            <div class="flex justify-between text-[11px] font-semibold mb-2">
-              <span>☀️ Brightness</span>
-              <span id="ccBrightText">100%</span>
-            </div>
-            <input id="ccBrightSlider" type="range" min="25" max="100" value="100" oninput="setBrightness(this.value)" class="os-slider w-full">
-          </div>
-
-          <div class="p-3.5 rounded-3xl bg-white/12 border border-white/15">
-            <div class="flex justify-between text-[11px] font-semibold mb-2">
-              <span>🔊 Volume</span>
-              <span id="ccVolText">75%</span>
-            </div>
-            <input id="ccVolSlider" type="range" min="0" max="100" value="75" oninput="setVolume(this.value)" class="os-slider w-full">
-          </div>
-        </div>
-
-        <!-- Bottom Action Strip -->
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="toggleCharger()" id="ccChargerBtn" class="py-2.5 px-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/30 transition">⚡ Charge</button>
-          <button onclick="toggleLowPowerMode()" id="ccLowPowerBtn" class="py-2.5 px-2 rounded-2xl bg-white/12 border border-white/15 text-[11px] font-semibold hover:bg-white/20 transition">🪫 Low Pwr</button>
-          <button onclick="closeControlCenter(); lockDevice()" class="py-2.5 px-2 rounded-2xl bg-white/12 border border-white/15 text-[11px] font-semibold hover:bg-white/20 transition">🔒 Lock</button>
-        </div>
-      </div>
-
-      <!-- ================= GLOBAL HOME GESTURE PILL ================= -->
-      <div id="homeGestureZone" class="absolute bottom-0 inset-x-0 h-7 z-50 flex items-center justify-center cursor-pointer group" onclick="handleHomePillTap()" oncontextmenu="event.preventDefault(); openRecents()">
-        <div class="w-32 h-1.5 rounded-full bg-white/80 group-hover:bg-white group-hover:w-36 transition-all shadow"></div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- Tiny Centered Caption Below Phone -->
-  <div class="desktop-hint mt-3 text-center z-20 hidden lg:block text-[11px] text-slate-400">
-    AetherOS v2.6 • Tap status bar for Control Center • Double-tap Home pill for Multitasking
-  </div>
-
-  <script>
+      <script>
     /* ==========================================================================
        AetherOS Core State & Architecture
        ========================================================================== */
@@ -2034,6 +2005,12 @@
       pinBuffer: '',
       correctPin: '1234',
       islandExpanded: false,
+      islandMode: 'media', // 'media' | 'timer' | 'system'
+      islandTorchOn: false,
+      islandTimerSecs: 300,
+      islandTimerRunning: false,
+      isPlayingMusic: false,
+      ytIsPlaying: false,
       lastPillTap: 0,
       battery: {
         level: 100,
@@ -2059,6 +2036,95 @@
       tiktok: { name: 'TikTok', color: 'from-cyan-500 to-rose-600', icon: '🎶' },
       youtube: { name: 'YouTube', color: 'from-red-600 to-rose-700', icon: '▶️' }
     };
+
+    /* Music Tracks (Declared early to prevent Temporal Dead Zone) */
+    const TRACKS = [
+      { title: 'Midnight Nebula', artist: 'Aether Synth Collective', emoji: '🌌', gradient: 'from-violet-600 via-fuchsia-600 to-indigo-600', freqs: [220, 277.18, 329.63, 440], duration: 168 },
+      { title: 'Aurora Horizon', artist: 'Nordic Ambient Lab', emoji: '🏔️', gradient: 'from-emerald-500 via-teal-600 to-cyan-700', freqs: [196, 246.94, 293.66, 392], duration: 194 },
+      { title: 'Solaris Drift', artist: 'Neon Echoes', emoji: '🌅', gradient: 'from-orange-500 via-rose-600 to-purple-800', freqs: [261.63, 329.63, 392.00, 523.25], duration: 152 }
+    ];
+    let currentTrackIdx = 0;
+    let trackElapsed = 42;
+
+    /* YouTube Videos (Declared early) */
+    const YT_VIDEOS = [
+      {
+        id: 'yt-1',
+        title: 'AetherPhone 16 Pro Review: The Future of Glassmorphic Mobile OS!',
+        channel: 'MKBHD Spatial',
+        avatar: '📱',
+        avatarBg: 'from-red-600 to-neutral-900',
+        subs: '19.8M',
+        subscribed: true,
+        views: '3.4M views',
+        uploaded: '1 day ago',
+        duration: '14:28',
+        totalSecs: 868,
+        category: 'Tech',
+        theme: 'tech',
+        likes: 184000,
+        liked: false,
+        disliked: false,
+        saved: false,
+        freqs: [220, 277.18, 329.63, 440],
+        description: 'We spent two weeks testing AetherOS 2.6 on the new AetherPhone 16 Pro. From the 120Hz Dynamic Island physics to the built-in WebAudio synth engine, here is everything you need to know.',
+        comments: [
+          { user: '@tech_enthusiast', text: 'The crispness of that 120Hz spring animation is unmatched!', time: '5 hours ago', likes: 1420 },
+          { user: '@sarah_designs', text: 'Best mobile UI showcase on YouTube this year.', time: '9 hours ago', likes: 680 }
+        ]
+      },
+      {
+        id: 'yt-2',
+        title: 'Making a Dark Melodic Trap Beat From Scratch in 10 Minutes (FL Studio)',
+        channel: '808 Architect',
+        avatar: '🎹',
+        avatarBg: 'from-cyan-500 to-indigo-700',
+        subs: '1.42M',
+        subscribed: true,
+        views: '892K views',
+        uploaded: '3 days ago',
+        duration: '10:42',
+        totalSecs: 642,
+        category: 'Music',
+        theme: 'synth',
+        likes: 64200,
+        liked: true,
+        disliked: false,
+        saved: true,
+        freqs: [146.83, 174.61, 220.00, 261.63, 329.63],
+        description: 'Full breakdown of my midnight dark trap melody, layered analog synth pads, and sub-808 glide pattern. Turn on Unmute in the player to hear the live synth progression!',
+        comments: [
+          { user: '@prod_kairo', text: 'When that counter-melody came in at 04:15 I got chills 🔥', time: '1 day ago', likes: 930 },
+          { user: '@beatlab_uk', text: 'Cleanest mix tutorial on the platform.', time: '2 days ago', likes: 310 }
+        ]
+      },
+      {
+        id: 'yt-3',
+        title: 'Journey to the Edge of a Black Hole — 4K Space Simulation',
+        channel: 'Kurzgesagt Cosmos',
+        avatar: '🪐',
+        avatarBg: 'from-violet-600 to-indigo-950',
+        subs: '23.1M',
+        subscribed: false,
+        views: '8.7M views',
+        uploaded: '2 weeks ago',
+        duration: '18:05',
+        totalSecs: 1085,
+        category: 'Science',
+        theme: 'space',
+        likes: 512000,
+        liked: false,
+        disliked: false,
+        saved: false,
+        freqs: [130.81, 196.00, 246.94, 293.66],
+        description: 'What happens to time, light, and matter as you cross the event horizon of a supermassive black hole? Rendered in real-time relativistic physics.',
+        comments: [
+          { user: '@astro_nerd', text: 'Watching this at 2AM hits different every single time.', time: '4 days ago', likes: 4200 }
+        ]
+      }
+    ];
+    let ytActiveVideoId = null;
+    let ytPlaybackSecs = 0;
 
     /* ==========================================================================
        Clock & Real-Time System Updates
@@ -2086,10 +2152,10 @@
     function getActiveDrainMultiplier() {
       let mult = 1.0;
       // High-power apps drain faster
-      if (OSState.activeApp === 'youtube' && typeof ytIsPlaying !== 'undefined' && ytIsPlaying) mult += 0.65;
+      if (OSState.activeApp === 'youtube' && OSState.ytIsPlaying) mult += 0.65;
       else if (OSState.activeApp === 'tiktok') mult += 0.6;
       else if (OSState.activeApp === 'camera') mult += 0.7;
-      else if (typeof isPlayingMusic !== 'undefined' && isPlayingMusic) mult += 0.35;
+      else if (OSState.isPlayingMusic) mult += 0.35;
 
       // Screen brightness factor
       if (OSState.brightness > 80) mult += 0.2;
@@ -2199,6 +2265,11 @@
           : 'py-2.5 px-2 rounded-2xl bg-white/12 border border-white/15 text-[11px] font-semibold hover:bg-white/20 transition';
       }
 
+      // Sync Dynamic Island Battery & Charging Live Activity
+      if (typeof syncDynamicIsland === 'function') {
+        syncDynamicIsland();
+      }
+
       // Lock Screen Charging Pill
       const lockChargePill = document.getElementById('lockChargingPill');
       const lockChargeText = document.getElementById('lockChargingPctText');
@@ -2233,7 +2304,7 @@
       batt.isCharging = false;
 
       // Stop all active media & camera streams
-      if (typeof isPlayingMusic !== 'undefined' && isPlayingMusic) togglePlayMusic();
+      if (OSState.isPlayingMusic) togglePlayMusic();
       if (typeof stopTikTokAudio === 'function') stopTikTokAudio();
       if (typeof stopYouTubePlayback === 'function') stopYouTubePlayback();
       if (typeof stopCameraSimulation === 'function') stopCameraSimulation();
@@ -2437,65 +2508,123 @@
       }
     }, 1000);
 
-    // Initialize Battery UI at 100%
     updateBatteryUI();
 
-    function showToast(msg, color = 'bg-indigo-400') {
-      const toast = document.getElementById('osToast');
-      document.getElementById('toastMsg').textContent = msg;
-      document.getElementById('toastDot').className = `w-2 h-2 rounded-full ${color}`;
-      toast.classList.add('show');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-    }
-
     /* ==========================================================================
-       Lock Screen, Biometrics & PIN Security
+       Screen Wake, Lock Screen, PIN, App Navigation & Multitasking Switcher
        ========================================================================== */
-    function biometricUnlock() {
-      const bioIcon = document.getElementById('bioIcon');
-      bioIcon.classList.add('text-emerald-400', 'scale-110');
-      setTimeout(() => {
-        OSState.isLocked = false;
-        document.getElementById('homeScreen').classList.remove('is-locked');
-        document.getElementById('lockScreen').classList.add('unlocked');
-        bioIcon.classList.remove('text-emerald-400', 'scale-110');
-        showToast('Unlocked via Biometric ID', 'bg-emerald-400');
-      }, 220);
+    let toastTimeout = null;
+
+    function showToast(msg, dotClass = 'bg-indigo-400') {
+      const toast = document.getElementById('osToast');
+      const msgEl = document.getElementById('toastMsg');
+      const dotEl = document.getElementById('toastDot');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      if (dotEl) dotEl.className = `w-2 h-2 rounded-full ${dotClass}`;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 2400);
     }
 
-    function unlockAndOpen(appId) {
-      biometricUnlock();
-      setTimeout(() => openApp(appId), 260);
+    function wakeScreen() {
+      if (OSState.battery.isDead) {
+        flashDeadBatteryIcon();
+        return;
+      }
+      OSState.isSleeping = false;
+      document.getElementById('sleepOverlay')?.classList.remove('sleeping');
+    }
+
+    function sleepScreen() {
+      OSState.isSleeping = true;
+      closeControlCenter();
+      closeSpotlight();
+      closeRecents();
+      if (OSState.islandExpanded) toggleDynamicIsland();
+      document.getElementById('sleepOverlay')?.classList.add('sleeping');
+    }
+
+    function toggleSleepOrLock() {
+      if (OSState.battery.isDead) {
+        flashDeadBatteryIcon();
+        return;
+      }
+      if (OSState.isSleeping) {
+        wakeScreen();
+      } else {
+        lockDevice();
+        sleepScreen();
+      }
     }
 
     function lockDevice() {
-      closeActiveApp();
-      closeControlCenter();
-      closeRecents();
       OSState.isLocked = true;
       OSState.pinBuffer = '';
-      updatePinDots();
+      closeControlCenter();
+      closeSpotlight();
+      closeRecents();
+      closeActiveApp();
       togglePinPad(false);
-      document.getElementById('lockScreen').classList.remove('unlocked');
-      document.getElementById('homeScreen').classList.add('is-locked');
+
+      const lockEl = document.getElementById('lockScreen');
+      const homeEl = document.getElementById('homeScreen');
+      if (lockEl) lockEl.classList.remove('unlocked');
+      if (homeEl) homeEl.classList.add('is-locked');
+    }
+
+    function biometricUnlock() {
+      if (OSState.battery.isDead) return;
+      const icon = document.getElementById('bioIcon');
+      if (icon) icon.classList.add('text-emerald-400', 'scale-110');
+      setTimeout(() => {
+        if (icon) icon.classList.remove('text-emerald-400', 'scale-110');
+        unlockDevice();
+      }, 220);
+    }
+
+    function unlockDevice() {
+      OSState.isLocked = false;
+      OSState.isSleeping = false;
+      OSState.pinBuffer = '';
+      togglePinPad(false);
+
+      const lockEl = document.getElementById('lockScreen');
+      const homeEl = document.getElementById('homeScreen');
+      if (lockEl) lockEl.classList.add('unlocked');
+      if (homeEl) homeEl.classList.remove('is-locked');
+    }
+
+    function unlockAndOpen(appId) {
+      unlockDevice();
+      setTimeout(() => openApp(appId), 180);
     }
 
     function togglePinPad(show) {
       const pad = document.getElementById('pinPadContainer');
-      const hint = document.getElementById('lockMinimalHint');
       if (!pad) return;
+      OSState.pinBuffer = '';
+      updatePinDots();
       if (show) {
         pad.classList.remove('hidden');
         pad.classList.add('flex');
-        if (hint) hint.classList.add('hidden');
       } else {
         pad.classList.add('hidden');
         pad.classList.remove('flex');
-        if (hint) hint.classList.remove('hidden');
-        OSState.pinBuffer = '';
-        updatePinDots();
       }
+    }
+
+    function updatePinDots() {
+      const dotsContainer = document.getElementById('pinDots');
+      if (!dotsContainer) return;
+      const dots = dotsContainer.querySelectorAll('span');
+      dots.forEach((dot, idx) => {
+        if (idx < OSState.pinBuffer.length) {
+          dot.className = 'w-3 h-3 rounded-full bg-white border border-white transition';
+        } else {
+          dot.className = 'w-3 h-3 rounded-full border border-white/60 transition';
+        }
+      });
     }
 
     function enterPinDigit(digit) {
@@ -2504,12 +2633,13 @@
       updatePinDots();
       if (OSState.pinBuffer.length === 4) {
         if (OSState.pinBuffer === OSState.correctPin) {
-          togglePinPad(false);
-          biometricUnlock();
+          setTimeout(() => unlockDevice(), 150);
         } else {
-          showToast('Incorrect PIN (Hint: 1234)', 'bg-rose-500');
-          OSState.pinBuffer = '';
-          setTimeout(updatePinDots, 250);
+          showToast('Incorrect PIN (Try 1234)', 'bg-rose-500');
+          setTimeout(() => {
+            OSState.pinBuffer = '';
+            updatePinDots();
+          }, 300);
         }
       }
     }
@@ -2519,148 +2649,134 @@
       updatePinDots();
     }
 
-    function updatePinDots() {
-      const dotsContainer = document.getElementById('pinDots');
-      if (!dotsContainer) return;
-      const dots = dotsContainer.children;
-      for (let i = 0; i < 4; i++) {
-        dots[i].className = i < OSState.pinBuffer.length
-          ? 'w-3 h-3 rounded-full bg-white'
-          : 'w-3 h-3 rounded-full border border-white/60';
-      }
-    }
-
-    function toggleSleepOrLock() {
-      // When dead at 0%, pressing side Power button flashes the red depleted battery icon
-      if (OSState.battery.isDead) {
-        if (!OSState.battery.isCharging) {
-          flashDeadBatteryIcon();
-        }
-        return;
-      }
-
-      if (!OSState.isSleeping) {
-        OSState.isSleeping = true;
-        document.getElementById('sleepOverlay').classList.add('sleeping');
-        lockDevice();
-      } else {
-        wakeScreen();
-      }
-    }
-
-    function wakeScreen() {
-      if (OSState.battery.isDead) return;
-      OSState.isSleeping = false;
-      document.getElementById('sleepOverlay').classList.remove('sleeping');
-    }
-
     function toggleFlashlight(btn) {
-      btn.classList.toggle('bg-amber-400');
-      btn.classList.toggle('text-black');
-      showToast(btn.classList.contains('bg-amber-400') ? 'Flashlight On' : 'Flashlight Off', 'bg-amber-400');
+      toggleIslandTorch();
+      if (btn) {
+        btn.classList.toggle('bg-amber-400', OSState.islandTorchOn);
+        btn.classList.toggle('text-black', OSState.islandTorchOn);
+      }
     }
 
-    /* ==========================================================================
-       Navigation, App Launcher, Dynamic Island & Multitasking
-       ========================================================================== */
+    /* App Window Manager */
     function openApp(appId) {
-      if (OSState.isLocked) return;
+      if (OSState.battery.isDead) return;
+      if (OSState.isLocked) unlockDevice();
+
+      closeControlCenter();
       closeSpotlight();
       closeRecents();
-      closeControlCenter();
+      if (OSState.islandExpanded) toggleDynamicIsland();
 
       if (OSState.activeApp && OSState.activeApp !== appId) {
-        document.getElementById(`app-${OSState.activeApp}`)?.classList.remove('open');
+        closeActiveApp(false);
       }
 
       const win = document.getElementById(`app-${appId}`);
       if (!win) return;
-
       win.classList.add('open');
       OSState.activeApp = appId;
 
-      // Track recent apps
-      OSState.recentApps = [appId, ...OSState.recentApps.filter(id => id !== appId)].slice(0, 5);
+      // Track recent apps stack
+      OSState.recentApps = [appId, ...OSState.recentApps.filter(id => id !== appId)].slice(0, 6);
 
-      if (appId === 'camera') startCameraSimulation();
-      if (appId === 'gallery') renderGallery();
+      // Lifecycle hooks per app
       if (appId === 'notes') renderNotesList();
+      if (appId === 'gallery') renderGallery();
+      if (appId === 'camera') startCameraSimulation();
       if (appId === 'tiktok') initTikTokApp();
       if (appId === 'youtube') initYouTubeApp();
+      if (appId === 'settings') updateBatteryUI();
     }
 
-    function closeActiveApp() {
+    function closeActiveApp(resetState = true) {
       if (!OSState.activeApp) return;
-      if (OSState.activeApp === 'camera') stopCameraSimulation();
-      if (OSState.activeApp === 'tiktok') stopTikTokAudio();
-      if (OSState.activeApp === 'youtube') stopYouTubePlayback();
-      document.getElementById(`app-${OSState.activeApp}`)?.classList.remove('open');
-      OSState.activeApp = null;
+      const closingId = OSState.activeApp;
+      const win = document.getElementById(`app-${closingId}`);
+      if (win) win.classList.remove('open');
+
+      if (closingId === 'camera') stopCameraSimulation();
+      if (closingId === 'tiktok') stopTikTokAudio();
+      if (closingId === 'youtube') stopYouTubePlayback();
+
+      if (resetState) OSState.activeApp = null;
     }
 
-    // Home Gesture Pill: Single tap goes Home, double-tap opens Recent Apps Switcher
     function handleHomePillTap() {
+      if (OSState.battery.isDead) return;
+      if (OSState.isSleeping) {
+        wakeScreen();
+        return;
+      }
       if (OSState.isLocked) {
         biometricUnlock();
         return;
       }
+
       const now = Date.now();
       if (now - OSState.lastPillTap < 320) {
+        OSState.lastPillTap = 0;
         openRecents();
-      } else {
-        if (document.getElementById('controlCenter').classList.contains('open')) {
-          closeControlCenter();
-        } else if (document.getElementById('spotlightOverlay').classList.contains('open')) {
-          closeSpotlight();
-        } else if (document.getElementById('recentsOverlay').classList.contains('open')) {
-          closeRecents();
-        } else {
-          closeActiveApp();
-        }
+        return;
       }
       OSState.lastPillTap = now;
+
+      if (document.getElementById('controlCenter').classList.contains('open')) {
+        closeControlCenter();
+        return;
+      }
+      if (document.getElementById('spotlightOverlay').classList.contains('open')) {
+        closeSpotlight();
+        return;
+      }
+      if (document.getElementById('recentsOverlay').classList.contains('open')) {
+        closeRecents();
+        return;
+      }
+      if (OSState.activeApp) {
+        closeActiveApp();
+      }
     }
 
-    // Touch Swipe Up Gesture on Bottom Pill
-    let touchStartY = 0;
-    const gestureZone = document.getElementById('homeGestureZone');
-    gestureZone.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, { passive: true });
-    gestureZone.addEventListener('touchend', e => {
-      const deltaY = touchStartY - e.changedTouches[0].clientY;
-      if (deltaY > 45) openRecents();
-      else if (deltaY > 15) handleHomePillTap();
-    });
-
     function openRecents() {
-      if (OSState.isLocked) return;
-      closeActiveApp();
-      const container = document.getElementById('recentsCards');
-      container.innerHTML = '';
+      if (OSState.isLocked || OSState.isSleeping) return;
+      closeControlCenter();
+      closeSpotlight();
+      if (OSState.activeApp) closeActiveApp();
+
+      const cardsContainer = document.getElementById('recentsCards');
+      cardsContainer.innerHTML = '';
 
       if (OSState.recentApps.length === 0) {
-        container.innerHTML = `<div class="w-full text-center text-xs text-slate-400">No recent apps running</div>`;
+        cardsContainer.innerHTML = `<div class="w-full text-center text-xs text-white/60">No recent apps open</div>`;
       } else {
         OSState.recentApps.forEach(appId => {
           const meta = APP_META[appId];
+          if (!meta) return;
           const card = document.createElement('div');
-          card.className = 'w-48 h-80 shrink-0 rounded-3xl bg-slate-900/90 border border-white/20 p-4 flex flex-col justify-between shadow-2xl relative';
+          card.onclick = () => openApp(appId);
+          card.className = 'w-44 h-72 shrink-0 rounded-3xl bg-slate-900/90 border border-white/20 p-4 flex flex-col justify-between cursor-pointer hover:scale-105 transition shadow-2xl';
           card.innerHTML = `
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold flex items-center gap-1.5">${meta.icon} ${meta.name}</span>
-              <button onclick="event.stopPropagation(); dismissRecentApp('${appId}')" class="w-6 h-6 rounded-full bg-white/15 hover:bg-rose-500 text-xs flex items-center justify-center">✕</button>
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-sm">${meta.icon}</span>
+                <span class="text-xs font-bold">${meta.name}</span>
+              </div>
+              <button onclick="event.stopPropagation(); removeRecentApp('${appId}')" class="w-6 h-6 rounded-full bg-white/10 hover:bg-rose-500 text-[10px] flex items-center justify-center">✕</button>
             </div>
-            <div onclick="openApp('${appId}')" class="flex-1 my-3 rounded-2xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-4xl cursor-pointer hover:scale-[1.02] transition">
-              ${meta.icon}
+            <div class="my-auto flex flex-col items-center text-center gap-2 opacity-80">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${meta.color} flex items-center justify-center text-3xl shadow-lg">${meta.icon}</div>
+              <span class="text-[11px] text-white/70">Tap to resume</span>
             </div>
-            <button onclick="openApp('${appId}')" class="w-full py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold">Switch</button>
+            <div class="text-[10px] text-center text-white/40">AetherOS Task</div>
           `;
-          container.appendChild(card);
+          cardsContainer.appendChild(card);
         });
       }
+
       document.getElementById('recentsOverlay').classList.add('open');
     }
 
-    function dismissRecentApp(appId) {
+    function removeRecentApp(appId) {
       OSState.recentApps = OSState.recentApps.filter(id => id !== appId);
       openRecents();
     }
@@ -2668,15 +2784,18 @@
     function clearAllRecents() {
       OSState.recentApps = [];
       openRecents();
+      showToast('Cleared All Background Apps');
     }
 
     function closeRecents() {
       document.getElementById('recentsOverlay').classList.remove('open');
     }
 
-    /* Dynamic Island */
+    /* Dynamic Island — Multi-Mode Interactive Live Activity Hub */
+    let islandTimerInterval = null;
+
     function toggleDynamicIsland(e) {
-      e.stopPropagation();
+      if (e) e.stopPropagation();
       const island = document.getElementById('dynamicIsland');
       const compact = document.getElementById('islandCompact');
       const expanded = document.getElementById('islandExpanded');
@@ -2687,12 +2806,258 @@
         compact.classList.add('hidden');
         expanded.classList.remove('hidden');
         expanded.classList.add('flex');
+        syncDynamicIsland();
       } else {
         island.classList.remove('expanded');
         expanded.classList.add('hidden');
         expanded.classList.remove('flex');
         compact.classList.remove('hidden');
+        syncDynamicIsland();
       }
+    }
+
+    function setIslandMode(mode) {
+      OSState.islandMode = mode;
+      ['media', 'timer', 'system'].forEach(m => {
+        const btn = document.getElementById(`islandMode-${m}`);
+        const pane = document.getElementById(`islandPane-${m}`);
+        if (btn) {
+          btn.className = m === mode
+            ? 'px-2.5 py-0.5 rounded-full bg-white text-black transition'
+            : 'px-2.5 py-0.5 rounded-full text-white/75 hover:text-white transition';
+        }
+        if (pane) {
+          pane.classList.toggle('hidden', m !== mode);
+          pane.classList.toggle('flex', m === mode);
+        }
+      });
+      syncDynamicIsland();
+    }
+
+    function formatTimerMMSS(secs) {
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleIslandTimer() {
+      OSState.islandTimerRunning = !OSState.islandTimerRunning;
+      const btn = document.getElementById('islandTimerStartBtn');
+      if (OSState.islandTimerRunning) {
+        if (OSState.islandTimerSecs <= 0) OSState.islandTimerSecs = 300;
+        btn.textContent = 'Pause';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-rose-500 text-white text-[11px] font-extrabold transition';
+        clearInterval(islandTimerInterval);
+        islandTimerInterval = setInterval(() => {
+          if (!OSState.islandTimerRunning) return;
+          OSState.islandTimerSecs = Math.max(0, OSState.islandTimerSecs - 1);
+          syncDynamicIsland();
+          if (OSState.islandTimerSecs === 0) {
+            OSState.islandTimerRunning = false;
+            clearInterval(islandTimerInterval);
+            btn.textContent = 'Start';
+            btn.className = 'px-3 py-1.5 rounded-xl bg-amber-400 text-black text-[11px] font-extrabold hover:bg-amber-300 transition';
+            showToast('⏱️ Focus Timer Complete!', 'bg-amber-400');
+          }
+        }, 1000);
+      } else {
+        clearInterval(islandTimerInterval);
+        btn.textContent = 'Resume';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-400 text-black text-[11px] font-extrabold transition';
+      }
+      syncDynamicIsland();
+    }
+
+    function adjustIslandTimer(deltaSecs) {
+      OSState.islandTimerSecs = Math.max(10, OSState.islandTimerSecs + deltaSecs);
+      syncDynamicIsland();
+    }
+
+    function resetIslandTimer() {
+      OSState.islandTimerRunning = false;
+      clearInterval(islandTimerInterval);
+      OSState.islandTimerSecs = 300;
+      const btn = document.getElementById('islandTimerStartBtn');
+      if (btn) {
+        btn.textContent = 'Start';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-amber-400 text-black text-[11px] font-extrabold hover:bg-amber-300 transition';
+      }
+      syncDynamicIsland();
+    }
+
+    function toggleIslandTorch() {
+      OSState.islandTorchOn = !OSState.islandTorchOn;
+      const btn = document.getElementById('islandTorchBtn');
+      if (btn) {
+        btn.className = OSState.islandTorchOn
+          ? 'flex-1 py-2.5 px-2 rounded-2xl bg-amber-400 text-black flex flex-col items-center gap-1 text-[10px] font-extrabold transition shadow'
+          : 'flex-1 py-2.5 px-2 rounded-2xl bg-white/10 hover:bg-white/20 flex flex-col items-center gap-1 text-[10px] font-semibold transition';
+      }
+      showToast(OSState.islandTorchOn ? '🔦 Flashlight On' : 'Flashlight Off', 'bg-amber-400');
+      syncDynamicIsland();
+    }
+
+    function getActiveIslandMediaSource() {
+      // Check if YouTube watch overlay is currently open
+      const ytOverlay = document.getElementById('ytWatchOverlay');
+      if (ytOverlay && !ytOverlay.classList.contains('hidden') && typeof ytActiveVideoId !== 'undefined' && ytActiveVideoId) {
+        const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+        if (vid) {
+          return {
+            source: 'youtube',
+            title: vid.title,
+            subtitle: `${vid.channel} • YouTube`,
+            icon: vid.avatar,
+            isPlaying: OSState.ytIsPlaying,
+            progressPct: Math.round(((ytPlaybackSecs || 0) / (vid.totalSecs || 1)) * 100)
+          };
+        }
+      }
+      // Otherwise default to Aether Synth Music
+      const track = TRACKS[currentTrackIdx];
+      return {
+        source: 'music',
+        title: track.title,
+        subtitle: track.artist,
+        icon: track.emoji,
+        isPlaying: OSState.isPlayingMusic,
+        progressPct: Math.round((trackElapsed / track.duration) * 100)
+      };
+    }
+
+    function openIslandMediaSource() {
+      const media = getActiveIslandMediaSource();
+      toggleDynamicIsland();
+      if (OSState.isLocked) return;
+      openApp(media.source === 'youtube' ? 'youtube' : 'music');
+    }
+
+    function islandToggleMedia() {
+      const media = getActiveIslandMediaSource();
+      if (media.source === 'youtube') toggleYouTubePlay();
+      else togglePlayMusic();
+      syncDynamicIsland();
+    }
+
+    function islandNextMedia() {
+      const media = getActiveIslandMediaSource();
+      if (media.source === 'youtube') {
+        const idx = YT_VIDEOS.findIndex(v => v.id === ytActiveVideoId);
+        const nextVid = YT_VIDEOS[(idx + 1) % YT_VIDEOS.length];
+        if (nextVid) openYouTubeWatch(nextVid.id);
+      } else {
+        nextTrack();
+      }
+      syncDynamicIsland();
+    }
+
+    function islandPrevMedia() {
+      const media = getActiveIslandMediaSource();
+      if (media.source === 'youtube') {
+        const idx = YT_VIDEOS.findIndex(v => v.id === ytActiveVideoId);
+        const prevVid = YT_VIDEOS[(idx - 1 + YT_VIDEOS.length) % YT_VIDEOS.length];
+        if (prevVid) openYouTubeWatch(prevVid.id);
+      } else {
+        prevTrack();
+      }
+      syncDynamicIsland();
+    }
+
+    function syncDynamicIsland() {
+      const island = document.getElementById('dynamicIsland');
+      if (!island) return;
+
+      const media = getActiveIslandMediaSource();
+      const batt = OSState.battery;
+      const pct = Math.max(0, Math.min(100, Math.round(batt.level)));
+
+      // Update Expanded Media Pane
+      const titleEl = document.getElementById('islandTrackTitle');
+      const artistEl = document.getElementById('islandTrackArtist');
+      const artLarge = document.getElementById('islandArtLarge');
+      const mediaProg = document.getElementById('islandMediaProgress');
+      const playIcon = document.getElementById('islandPlayIcon');
+      const ctxBadge = document.getElementById('islandContextBadge');
+
+      if (titleEl) titleEl.textContent = media.title;
+      if (artistEl) artistEl.textContent = media.subtitle;
+      if (artLarge) artLarge.textContent = media.icon;
+      if (mediaProg) mediaProg.style.width = `${Math.max(5, media.progressPct)}%`;
+      if (playIcon) {
+        playIcon.innerHTML = media.isPlaying
+          ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
+          : '<path d="M8 5v14l11-7z"/>';
+      }
+
+      // Update Expanded Timer & System Panes
+      const timerDisp = document.getElementById('islandTimerDisplay');
+      if (timerDisp) timerDisp.textContent = formatTimerMMSS(OSState.islandTimerSecs);
+
+      const battLbl = document.getElementById('islandBattLabel');
+      const chargeBtn = document.getElementById('islandChargeBtn');
+      if (battLbl) battLbl.textContent = `${pct}%`;
+      if (chargeBtn) {
+        chargeBtn.className = batt.isCharging
+          ? 'flex-1 py-2.5 px-2 rounded-2xl bg-emerald-400 text-black flex flex-col items-center gap-1 text-[10px] font-extrabold transition shadow'
+          : 'flex-1 py-2.5 px-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex flex-col items-center gap-1 text-[10px] font-bold transition';
+      }
+
+      if (ctxBadge) {
+        if (OSState.islandTimerRunning) ctxBadge.textContent = `⏱ ${formatTimerMMSS(OSState.islandTimerSecs)}`;
+        else if (batt.isCharging) ctxBadge.textContent = `⚡ ${pct}% Charging`;
+        else if (media.isPlaying) ctxBadge.textContent = media.source === 'youtube' ? 'YouTube Live' : 'Now Playing';
+        else ctxBadge.textContent = 'Aether Island';
+      }
+
+      // Update Compact Pill State (Priority: Timer > Media Playing > Charging > Torch > Default)
+      const leftIcon = document.getElementById('islandCompactLeftIcon');
+      const compactTitle = document.getElementById('islandCompactTitle');
+      const rightBadge = document.getElementById('islandCompactRightBadge');
+      const eq = document.getElementById('islandEq');
+
+      let hasLiveActivity = false;
+      leftIcon.classList.add('hidden');
+      leftIcon.classList.remove('flex');
+      compactTitle.classList.add('hidden');
+      rightBadge.classList.add('hidden');
+      eq.classList.add('hidden');
+      eq.classList.remove('flex');
+
+      if (OSState.islandTimerRunning) {
+        hasLiveActivity = true;
+        leftIcon.textContent = '⏱';
+        leftIcon.className = 'w-5 h-5 rounded-full bg-amber-500/25 text-amber-300 flex items-center justify-center text-[10px] shrink-0';
+        compactTitle.textContent = 'Timer';
+        compactTitle.classList.remove('hidden');
+        rightBadge.textContent = formatTimerMMSS(OSState.islandTimerSecs);
+        rightBadge.className = 'text-[10px] font-mono font-extrabold text-amber-300';
+        rightBadge.classList.remove('hidden');
+      } else if (media.isPlaying) {
+        hasLiveActivity = true;
+        leftIcon.textContent = media.icon;
+        leftIcon.className = 'w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-pink-500 flex items-center justify-center text-[10px] text-white shrink-0';
+        compactTitle.textContent = media.title;
+        compactTitle.classList.remove('hidden');
+        eq.classList.remove('hidden', 'paused');
+        eq.classList.add('flex');
+      } else if (batt.isCharging) {
+        hasLiveActivity = true;
+        leftIcon.textContent = '⚡';
+        leftIcon.className = 'w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-400 flex items-center justify-center text-[10px] shrink-0';
+        compactTitle.textContent = 'Charging';
+        compactTitle.classList.remove('hidden');
+        rightBadge.textContent = `${pct}%`;
+        rightBadge.className = 'text-[10px] font-extrabold text-emerald-400';
+        rightBadge.classList.remove('hidden');
+      } else if (OSState.islandTorchOn) {
+        hasLiveActivity = true;
+        leftIcon.textContent = '🔦';
+        leftIcon.className = 'w-5 h-5 rounded-full bg-amber-400/25 text-amber-300 flex items-center justify-center text-[10px] shrink-0';
+        compactTitle.textContent = 'Torch On';
+        compactTitle.classList.remove('hidden');
+      }
+
+      island.classList.toggle('island-active', hasLiveActivity);
     }
 
     /* Control Center & System Settings */
@@ -3078,14 +3443,6 @@
     /* ==========================================================================
        MINI-APP 4: MUSIC PLAYER + WEB AUDIO SYNTHESIZER
        ========================================================================== */
-    const TRACKS = [
-      { title: 'Midnight Nebula', artist: 'Aether Synth Collective', emoji: '🌌', gradient: 'from-violet-600 via-fuchsia-600 to-indigo-600', freqs: [220, 277.18, 329.63, 440], duration: 168 },
-      { title: 'Aurora Horizon', artist: 'Nordic Ambient Lab', emoji: '🏔️', gradient: 'from-emerald-500 via-teal-600 to-cyan-700', freqs: [196, 246.94, 293.66, 392], duration: 194 },
-      { title: 'Solaris Drift', artist: 'Neon Echoes', emoji: '🌅', gradient: 'from-orange-500 via-rose-600 to-purple-800', freqs: [261.63, 329.63, 392.00, 523.25], duration: 152 }
-    ];
-    let currentTrackIdx = 0;
-    let isPlayingMusic = false;
-    let trackElapsed = 42;
     let audioCtx = null;
     let masterGainNode = null;
     let synthInterval = null;
@@ -3102,7 +3459,7 @@
     }
 
     function playSynthPulse() {
-      if (!isPlayingMusic || !audioCtx) return;
+      if (!OSState.isPlayingMusic || !audioCtx) return;
       const track = TRACKS[currentTrackIdx];
       const freq = track.freqs[Math.floor(Math.random() * track.freqs.length)];
       const osc = audioCtx.createOscillator();
@@ -3123,8 +3480,8 @@
     }
 
     function togglePlayMusic() {
-      isPlayingMusic = !isPlayingMusic;
-      if (isPlayingMusic) {
+      OSState.isPlayingMusic = !OSState.isPlayingMusic;
+      if (OSState.isPlayingMusic) {
         initWebAudio();
         playSynthPulse();
         synthInterval = setInterval(playSynthPulse, 650);
@@ -3166,7 +3523,7 @@
     }
 
     setInterval(() => {
-      if (isPlayingMusic) {
+      if (OSState.isPlayingMusic) {
         trackElapsed++;
         if (trackElapsed >= TRACKS[currentTrackIdx].duration) nextTrack();
         updateMusicTimeLabels();
@@ -3175,47 +3532,53 @@
 
     function syncMusicUI() {
       const track = TRACKS[currentTrackIdx];
-      document.getElementById('musicTitle').textContent = track.title;
-      document.getElementById('musicArtist').textContent = track.artist;
-      document.getElementById('musicEmoji').textContent = track.emoji;
-      document.getElementById('musicCoverArt').className = `w-52 h-52 rounded-[32px] bg-gradient-to-br ${track.gradient} shadow-2xl border border-white/20 flex flex-col items-center justify-center text-white relative overflow-hidden transition-all duration-500 ${isPlayingMusic ? 'scale-105' : 'scale-100'}`;
+      const titleEl = document.getElementById('musicTitle');
+      const artistEl = document.getElementById('musicArtist');
+      const emojiEl = document.getElementById('musicEmoji');
+      const coverArtEl = document.getElementById('musicCoverArt');
+      const mainPlayIconEl = document.getElementById('musicMainPlayIcon');
+      const islandTrackTitleEl = document.getElementById('islandTrackTitle');
+      const islandTrackArtistEl = document.getElementById('islandTrackArtist');
+      const islandArtLargeEl = document.getElementById('islandArtLarge');
+      const ccTrackTitleEl = document.getElementById('ccTrackTitle');
+      const ccPlayBtnEl = document.getElementById('ccPlayBtn');
+      const list = document.getElementById('musicTrackList');
 
-      // Sync Dynamic Island & Control Center
-      document.getElementById('islandTrackTitle').textContent = track.title;
-      document.getElementById('islandTrackArtist').textContent = track.artist;
-      document.getElementById('islandArtLarge').textContent = track.emoji;
-      document.getElementById('ccTrackTitle').textContent = track.title;
-      document.getElementById('ccPlayBtn').textContent = isPlayingMusic ? '⏸' : '▶';
-
-      const playSvg = isPlayingMusic
-        ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
-        : '<path d="M8 5v14l11-7z"/>';
-      document.getElementById('musicMainPlayIcon').innerHTML = playSvg;
-      document.getElementById('islandPlayIcon').innerHTML = playSvg;
-
-      const island = document.getElementById('dynamicIsland');
-      const eq = document.getElementById('islandEq');
-      const miniArt = document.getElementById('islandAlbumMini');
-      if (isPlayingMusic) {
-        island.classList.add('music-active');
-        eq.classList.remove('hidden', 'paused');
-        eq.classList.add('flex');
-        miniArt.classList.remove('hidden');
-        miniArt.classList.add('flex');
-      } else {
-        eq.classList.add('paused');
+      if (titleEl) titleEl.textContent = track.title;
+      if (artistEl) artistEl.textContent = track.artist;
+      if (emojiEl) emojiEl.textContent = track.emoji;
+      if (coverArtEl) {
+        coverArtEl.className = `w-52 h-52 rounded-[32px] bg-gradient-to-br ${track.gradient} shadow-2xl border border-white/20 flex flex-col items-center justify-center text-white relative overflow-hidden transition-all duration-500 ${OSState.isPlayingMusic ? 'scale-105' : 'scale-100'}`;
       }
 
-      // Render Queue
-      const list = document.getElementById('musicTrackList');
-      list.innerHTML = '';
-      TRACKS.forEach((t, idx) => {
-        const row = document.createElement('button');
-        row.onclick = () => { currentTrackIdx = idx; trackElapsed = 0; if (!isPlayingMusic) togglePlayMusic(); else syncMusicUI(); };
-        row.className = `w-full px-3 py-2 rounded-xl flex items-center justify-between text-xs ${idx === currentTrackIdx ? 'bg-pink-500/20 text-pink-400 font-bold' : 'hover:bg-white/5'}`;
-        row.innerHTML = `<span>${t.emoji} ${t.title}</span><span class="text-[10px] opacity-70">${formatSecs(t.duration)}</span>`;
-        list.appendChild(row);
-      });
+      // Sync Dynamic Island & Control Center if present
+      if (islandTrackTitleEl) islandTrackTitleEl.textContent = track.title;
+      if (islandTrackArtistEl) islandTrackArtistEl.textContent = track.artist;
+      if (islandArtLargeEl) islandArtLargeEl.textContent = track.emoji;
+      if (ccTrackTitleEl) ccTrackTitleEl.textContent = track.title;
+      if (ccPlayBtnEl) ccPlayBtnEl.textContent = OSState.isPlayingMusic ? '⏸' : '▶';
+
+      if (mainPlayIconEl) {
+        mainPlayIconEl.innerHTML = OSState.isPlayingMusic
+          ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
+          : '<path d="M8 5v14l11-7z"/>';
+      }
+
+      if (typeof syncDynamicIsland === 'function') {
+        syncDynamicIsland();
+      }
+
+      // Render Queue if element exists
+      if (list) {
+        list.innerHTML = '';
+        TRACKS.forEach((t, idx) => {
+          const row = document.createElement('button');
+          row.onclick = () => { currentTrackIdx = idx; trackElapsed = 0; if (!OSState.isPlayingMusic) togglePlayMusic(); else syncMusicUI(); };
+          row.className = `w-full px-3 py-2 rounded-xl flex items-center justify-between text-xs ${idx === currentTrackIdx ? 'bg-pink-500/20 text-pink-400 font-bold' : 'hover:bg-white/5'}`;
+          row.innerHTML = `<span>${t.emoji} ${t.title}</span><span class="text-[10px] opacity-70">${formatSecs(t.duration)}</span>`;
+          list.appendChild(row);
+        });
+      }
       updateMusicTimeLabels();
     }
     syncMusicUI();
@@ -4347,180 +4710,6 @@
        MINI-APP 10: YOUTUBE STREAMING & SHORTS PLATFORM
        ========================================================================== */
     const YT_CATEGORIES = ['All', 'Music', 'Tech', 'Science', 'Gaming', 'Coding', 'Lo-Fi'];
-
-    const YT_VIDEOS = [
-      {
-        id: 'yt-1',
-        title: 'AetherPhone 16 Pro Review: The Future of Glassmorphic Mobile OS!',
-        channel: 'MKBHD Spatial',
-        avatar: '📱',
-        avatarBg: 'from-red-600 to-neutral-900',
-        subs: '19.8M',
-        subscribed: true,
-        views: '3.4M views',
-        uploaded: '1 day ago',
-        duration: '14:28',
-        totalSecs: 868,
-        category: 'Tech',
-        theme: 'tech',
-        likes: 184000,
-        liked: false,
-        disliked: false,
-        saved: false,
-        freqs: [220, 277.18, 329.63, 440],
-        description: 'We spent two weeks testing AetherOS 2.6 on the new AetherPhone 16 Pro. From the 120Hz Dynamic Island physics to the built-in WebAudio synth engine, here is everything you need to know.',
-        comments: [
-          { user: '@tech_enthusiast', text: 'The crispness of that 120Hz spring animation is unmatched!', time: '5 hours ago', likes: 1420 },
-          { user: '@sarah_designs', text: 'Best mobile UI showcase on YouTube this year.', time: '9 hours ago', likes: 680 }
-        ]
-      },
-      {
-        id: 'yt-2',
-        title: 'Making a Dark Melodic Trap Beat From Scratch in 10 Minutes (FL Studio)',
-        channel: '808 Architect',
-        avatar: '🎹',
-        avatarBg: 'from-cyan-500 to-indigo-700',
-        subs: '1.42M',
-        subscribed: true,
-        views: '892K views',
-        uploaded: '3 days ago',
-        duration: '10:42',
-        totalSecs: 642,
-        category: 'Music',
-        theme: 'synth',
-        likes: 64200,
-        liked: true,
-        disliked: false,
-        saved: true,
-        freqs: [146.83, 174.61, 220.00, 261.63, 329.63],
-        description: 'Full breakdown of my midnight dark trap melody, layered analog synth pads, and sub-808 glide pattern. Turn on Unmute in the player to hear the live synth progression!',
-        comments: [
-          { user: '@prod_kairo', text: 'When that counter-melody came in at 04:15 I got chills 🔥', time: '1 day ago', likes: 930 },
-          { user: '@beatlab_uk', text: 'Cleanest mix tutorial on the platform.', time: '2 days ago', likes: 310 }
-        ]
-      },
-      {
-        id: 'yt-3',
-        title: 'Journey to the Edge of a Black Hole — 4K Space Simulation',
-        channel: 'Kurzgesagt Cosmos',
-        avatar: '🪐',
-        avatarBg: 'from-violet-600 to-indigo-950',
-        subs: '23.1M',
-        subscribed: false,
-        views: '8.7M views',
-        uploaded: '2 weeks ago',
-        duration: '18:05',
-        totalSecs: 1085,
-        category: 'Science',
-        theme: 'space',
-        likes: 512000,
-        liked: false,
-        disliked: false,
-        saved: false,
-        freqs: [130.81, 196.00, 246.94, 293.66],
-        description: 'What happens to time, light, and matter as you cross the event horizon of a supermassive black hole? Rendered in real-time relativistic physics.',
-        comments: [
-          { user: '@astro_nerd', text: 'Watching this at 2AM hits different every single time.', time: '4 days ago', likes: 4200 }
-        ]
-      },
-      {
-        id: 'yt-4',
-        title: 'Building a Complete Operating System Inside a Single HTML File',
-        channel: 'Fireship Code',
-        avatar: '⚡',
-        avatarBg: 'from-amber-500 to-orange-700',
-        subs: '3.65M',
-        subscribed: true,
-        views: '1.1M views',
-        uploaded: '5 days ago',
-        duration: '08:19',
-        totalSecs: 499,
-        category: 'Coding',
-        theme: 'coding',
-        likes: 92300,
-        liked: false,
-        disliked: false,
-        saved: true,
-        freqs: [261.63, 329.63, 392.00, 523.25],
-        description: 'Zero bundlers, zero external assets—just pure HTML, Tailwind CSS, and vanilla JavaScript running a full mobile launcher with 10 interactive apps.',
-        comments: [
-          { user: '@js_wizard', text: 'Single-file architecture is peak web engineering.', time: '2 days ago', likes: 1850 }
-        ]
-      },
-      {
-        id: 'yt-5',
-        title: 'Cyberpunk 2099 — Raytraced Night City Gameplay (4K 60FPS HDR)',
-        channel: 'Digital Foundry Play',
-        avatar: '🎮',
-        avatarBg: 'from-fuchsia-600 to-purple-900',
-        subs: '1.89M',
-        subscribed: false,
-        views: '640K views',
-        uploaded: '4 days ago',
-        duration: '22:14',
-        totalSecs: 1334,
-        category: 'Gaming',
-        theme: 'gaming',
-        likes: 41500,
-        liked: false,
-        disliked: false,
-        saved: false,
-        freqs: [196.00, 233.08, 293.66, 392.00],
-        description: 'Testing path-traced neon reflections across Rainy Shuto District at 4K 60FPS.',
-        comments: [
-          { user: '@rtx_gamer', text: 'Those wet asphalt reflections look indistinguishable from reality.', time: '1 day ago', likes: 512 }
-        ]
-      },
-      {
-        id: 'yt-6',
-        title: 'lofi hip hop radio 📚 beats to relax/study to [24/7 Live Stream]',
-        channel: 'Lofi Girl Aether',
-        avatar: '🎧',
-        avatarBg: 'from-emerald-500 to-teal-800',
-        subs: '14.5M',
-        subscribed: true,
-        views: '42K watching',
-        uploaded: 'LIVE',
-        duration: 'LIVE',
-        totalSecs: 3600,
-        category: 'Lo-Fi',
-        theme: 'lofi',
-        likes: 980000,
-        liked: true,
-        disliked: false,
-        saved: false,
-        freqs: [261.63, 329.63, 392.00, 493.88],
-        description: 'Warm Rhodes chords and gentle window rain for deep coding and study sessions.',
-        comments: [
-          { user: '@study_with_me', text: 'Good luck everyone grinding through exams tonight!', time: 'Just now', likes: 340 }
-        ]
-      },
-      {
-        id: 'yt-7',
-        title: 'Rick Astley - Never Gonna Give You Up (Official 4K Remaster)',
-        channel: 'Rick Astley',
-        avatar: '🕺',
-        avatarBg: 'from-rose-600 to-amber-500',
-        subs: '4.35M',
-        subscribed: false,
-        views: '1.6B views',
-        uploaded: '15 years ago',
-        duration: '03:33',
-        totalSecs: 213,
-        category: 'Music',
-        theme: 'classic',
-        likes: 18000000,
-        liked: false,
-        disliked: false,
-        saved: false,
-        freqs: [293.66, 329.63, 392.00, 329.63, 493.88, 440.00],
-        description: 'The official 4K remastered music video for "Never Gonna Give You Up" by Rick Astley. Never gonna let you down!',
-        comments: [
-          { user: '@internet_historian', text: 'Still the undisputed anthem of the internet.', time: '3 hours ago', likes: 9420 }
-        ]
-      }
-    ];
-
     const YT_SHORTS = [
       {
         id: 'yts-1',
@@ -4535,34 +4724,6 @@
         comments: [
           { user: '@alex_ui', text: 'Double tapping the home pill for multitasking is so clean!' }
         ]
-      },
-      {
-        id: 'yts-2',
-        title: '10 Seconds to Make Any Melody Sound Cinematic 🎹✨ #shorts #music',
-        channel: '@808Architect',
-        avatar: '🎹',
-        likes: 118000,
-        liked: true,
-        disliked: false,
-        subscribed: true,
-        theme: 'synth',
-        comments: [
-          { user: '@synth_head', text: 'Adding that minor 9th note instantly fixed my track.' }
-        ]
-      },
-      {
-        id: 'yts-3',
-        title: 'How Big Is TON 618 Compared to Our Solar System? 🪐 #shorts #space',
-        channel: '@KurzgesagtCosmos',
-        avatar: '🪐',
-        likes: 530000,
-        liked: false,
-        disliked: false,
-        subscribed: false,
-        theme: 'space',
-        comments: [
-          { user: '@cosmic_drifter', text: 'My brain cannot comprehend that scale.' }
-        ]
       }
     ];
 
@@ -4570,9 +4731,6 @@
     let ytSelectedCategory = 'All';
     let ytSearchQuery = '';
     let ytSelectedSubChannel = 'All';
-    let ytActiveVideoId = null;
-    let ytIsPlaying = true;
-    let ytPlaybackSecs = 0;
     let ytPlaybackSpeed = 1;
     let ytSoundOn = false;
     let ytFullscreen = false;
@@ -4591,7 +4749,7 @@
     }
 
     function stopYouTubePlayback() {
-      ytIsPlaying = false;
+      OSState.ytIsPlaying = false;
       ytSoundOn = false;
       cancelAnimationFrame(ytAnimFrame);
       clearInterval(ytTimerInterval);
@@ -4706,7 +4864,7 @@
       if (!vid) return;
       ytActiveVideoId = vidId;
       ytPlaybackSecs = 0;
-      ytIsPlaying = true;
+      OSState.ytIsPlaying = true;
       ytPlaybackSpeed = 1;
       document.getElementById('ytSpeedBtn').textContent = '1x';
 
@@ -4798,7 +4956,7 @@
       function drawVideoFrame() {
         const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
         if (!vid) return;
-        if (ytIsPlaying) phase += 0.04 * ytPlaybackSpeed;
+        if (OSState.ytIsPlaying) phase += 0.04 * ytPlaybackSpeed;
 
         // Background Gradient by Theme
         const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
@@ -4818,7 +4976,7 @@
         const barCount = 24;
         const barWidth = (canvas.width - 80) / barCount;
         for (let i = 0; i < barCount; i++) {
-          const amp = ytIsPlaying ? (Math.sin(phase * 2 + i * 0.55) * 0.5 + 0.5) * 75 + 14 : 12;
+          const amp = OSState.ytIsPlaying ? (Math.sin(phase * 2 + i * 0.55) * 0.5 + 0.5) * 75 + 14 : 12;
           ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.35)' : 'rgba(244, 63, 94, 0.55)';
           ctx.fillRect(40 + i * barWidth, canvas.height - 45 - amp, barWidth - 4, amp);
         }
@@ -4834,7 +4992,7 @@
 
       ytTimerInterval = setInterval(() => {
         const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
-        if (!vid || !ytIsPlaying) return;
+        if (!vid || !OSState.ytIsPlaying) return;
         ytPlaybackSecs = Math.min(vid.totalSecs, ytPlaybackSecs + ytPlaybackSpeed);
         updateYouTubeTimestampUI();
       }, 1000);
@@ -4850,8 +5008,9 @@
     }
 
     function toggleYouTubePlay() {
-      ytIsPlaying = !ytIsPlaying;
-      document.getElementById('ytCenterPlayBtn').textContent = ytIsPlaying ? '⏸' : '▶';
+      OSState.ytIsPlaying = !OSState.ytIsPlaying;
+      document.getElementById('ytCenterPlayBtn').textContent = OSState.ytIsPlaying ? '⏸' : '▶';
+      if (typeof syncDynamicIsland === 'function') syncDynamicIsland();
     }
 
     function skipYouTubeTime(delta) {
@@ -4888,7 +5047,7 @@
         initWebAudio();
         ytSynthInterval = setInterval(() => {
           const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
-          if (!vid || !ytIsPlaying || !ytSoundOn || !audioCtx) return;
+          if (!vid || !OSState.ytIsPlaying || !ytSoundOn || !audioCtx) return;
           const freq = vid.freqs[Math.floor(Math.random() * vid.freqs.length)];
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
