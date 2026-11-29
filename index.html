@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AetherOS — Futuristic Mobile Operating System</title>
+  <title>AetherOS — Mobile OS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -460,13 +460,94 @@
       bottom: 0;
       width: 100%;
       height: 100%;
-      background: #000;
+      background: #000000;
       opacity: 0;
       pointer-events: none;
-      z-index: 75;
-      transition: opacity 0.3s ease;
+      z-index: 86;
+      transition: opacity 0.35s ease;
     }
     .sleep-overlay.sleeping {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes wakeHintPulse {
+      0%, 100% { opacity: 0.32; transform: scale(0.98); }
+      50% { opacity: 0.78; transform: scale(1.02); }
+    }
+    .wake-hint-anim {
+      animation: wakeHintPulse 3.2s ease-in-out infinite;
+    }
+
+    /* Dead Battery, iPhone-Style Charging Symbol & AetherOS Boot Logo Overlay */
+    .dead-battery-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      z-index: 95;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 64px 28px 46px;
+      color: #ffffff;
+    }
+    .dead-battery-overlay.active {
+      display: flex;
+    }
+
+    @keyframes deadBatteryFlash {
+      0% { opacity: 0.15; transform: scale(0.96); }
+      20% { opacity: 1; transform: scale(1.03); }
+      75% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0.55; transform: scale(0.99); }
+    }
+    .dead-battery-flash {
+      animation: deadBatteryFlash 1.8s ease-out forwards;
+    }
+
+    @keyframes chargingBatteryGlow {
+      0%, 100% { box-shadow: 0 0 24px rgba(52, 211, 153, 0.22); }
+      50% { box-shadow: 0 0 42px rgba(52, 211, 153, 0.48); }
+    }
+    .charging-battery-glow {
+      animation: chargingBatteryGlow 2.2s ease-in-out infinite;
+    }
+
+    @keyframes aetherBootReveal {
+      0% { opacity: 0; transform: scale(0.88); filter: blur(8px); }
+      35% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      85% { opacity: 1; transform: scale(1.02); filter: blur(0px); }
+      100% { opacity: 0.95; transform: scale(1); }
+    }
+    .aether-boot-anim {
+      animation: aetherBootReveal 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes bootShimmerBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .boot-shimmer-bar {
+      animation: bootShimmerBar 1.6s ease-in-out infinite;
+    }
+
+    /* Low Battery Alert Banner (Strictly inside .phone-screen) */
+    .low-battery-banner {
+      position: absolute;
+      top: 52px;
+      left: 14px;
+      right: 14px;
+      z-index: 82;
+      transform: translateY(-140%);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.38s var(--bounce-ease);
+    }
+    .low-battery-banner.show {
+      transform: translateY(0);
       opacity: 1;
       pointer-events: auto;
     }
@@ -574,6 +655,30 @@
       100% { transform: rotate(360deg) scale(1); }
     }
 
+    /* YouTube App Styles */
+    .yt-shorts-feed {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      height: 100%;
+      width: 100%;
+    }
+    .yt-short-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .yt-player-fullscreen {
+      position: absolute !important;
+      inset: 0 !important;
+      z-index: 45 !important;
+      height: 100% !important;
+      border-radius: 0 !important;
+    }
+
     /* Toast Notification */
     .os-toast {
       position: absolute;
@@ -614,9 +719,109 @@
       <!-- Brightness Dimmer Layer -->
       <div id="brightnessOverlay" class="brightness-overlay"></div>
 
-      <!-- Sleep / Screen Off Layer -->
-      <div id="sleepOverlay" class="sleep-overlay flex items-center justify-center" onclick="wakeScreen()">
-        <span class="text-xs text-slate-600 tracking-widest uppercase">Tap to Wake</span>
+      <!-- Sleep / Screen Off Layer (Starts Active on Load) -->
+      <div id="sleepOverlay" class="sleep-overlay sleeping flex flex-col items-center justify-center cursor-pointer" onclick="wakeScreen()">
+        <div class="wake-hint-anim flex flex-col items-center gap-2.5 text-center select-none">
+          <div class="w-10 h-10 rounded-full border border-white/15 bg-white/[0.03] flex items-center justify-center text-white/50 text-sm">
+            👆
+          </div>
+          <span class="text-[11px] text-neutral-400 tracking-[0.26em] uppercase font-medium">Tap to Wake</span>
+        </div>
+      </div>
+
+      <!-- 0% Dead Battery -> iPhone-Style Charging Symbol -> AetherOS Logo Boot Screen -->
+      <div id="deadBatteryScreen" class="dead-battery-overlay">
+        <div class="h-4"></div>
+
+        <!-- Stage 1: Depleted 0% Battery Symbol (iPhone-style thin red sliver) -->
+        <div id="deadBatteryPromptView" class="flex flex-col items-center text-center space-y-6 my-auto">
+          <div id="deadBatterySymbolWrap" class="dead-battery-flash relative flex items-center">
+            <div class="w-36 h-16 rounded-[18px] border-[3.5px] border-neutral-500/80 p-1.5 flex items-center bg-black">
+              <div class="h-full w-[6%] bg-[#ff3b30] rounded-[8px] shadow-[0_0_12px_rgba(255,59,48,0.8)]"></div>
+            </div>
+            <div class="w-2 h-7 bg-neutral-500/80 rounded-r-md ml-1"></div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-xs font-semibold tracking-wider uppercase text-neutral-400">0% Battery</div>
+            <p class="text-[11px] text-neutral-500 max-w-[220px]">Connect power cable to charge AetherPhone</p>
+          </div>
+        </div>
+
+        <!-- Stage 2: Classic iPhone-Style Horizontal Green Charging Battery Symbol (0% -> 3%) -->
+        <div id="deadBatteryChargingView" class="hidden flex-col items-center text-center space-y-6 my-auto">
+          <div class="relative flex items-center">
+            <div class="charging-battery-glow w-40 h-[72px] rounded-[20px] border-[3.5px] border-neutral-400/85 p-1.5 flex items-center bg-neutral-950 relative overflow-hidden">
+              <div id="iphoneChargeFillBar" class="h-full w-[4%] bg-gradient-to-r from-emerald-500 to-green-400 rounded-[11px] transition-all duration-500"></div>
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <svg class="w-7 h-7 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="w-2.5 h-8 bg-neutral-400/85 rounded-r-md ml-1"></div>
+          </div>
+          <div class="space-y-1">
+            <div id="bootChargePct" class="text-sm font-bold tracking-wide text-emerald-400">1% Charged</div>
+            <div class="text-[11px] text-neutral-500">Charging • System will boot at 3%</div>
+          </div>
+        </div>
+
+        <!-- Stage 3: Pitch-Black AetherOS Boot Logo Screen (At 3%) -->
+        <div id="aetherBootLogoView" class="hidden flex-col items-center text-center space-y-6 my-auto">
+          <div class="aether-boot-anim flex flex-col items-center space-y-4">
+            <!-- Sleek Geometric Aether Emblem -->
+            <div class="w-24 h-24 rounded-[28px] bg-gradient-to-br from-indigo-500 via-violet-600 to-fuchsia-600 p-[2px] shadow-[0_0_50px_rgba(99,102,241,0.5)]">
+              <div class="w-full h-full rounded-[26px] bg-black flex items-center justify-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500/20 via-transparent to-fuchsia-500/20"></div>
+                <svg class="w-12 h-12 text-white relative z-10" viewBox="0 0 48 48" fill="none">
+                  <path d="M24 6L8 40H15.5L24 21.5L32.5 40H40L24 6Z" fill="url(#aetherGrad)"/>
+                  <path d="M15 31.5H33" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+                  <defs>
+                    <linearGradient id="aetherGrad" x1="8" y1="6" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#FFFFFF"/>
+                      <stop offset="0.55" stop-color="#C7D2FE"/>
+                      <stop offset="1" stop-color="#F0ABFC"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+            <div>
+              <div class="text-xl font-extrabold tracking-[0.22em] uppercase text-white">AetherOS</div>
+              <div class="text-[10px] tracking-[0.28em] uppercase text-indigo-300/70 mt-1">Initializing Core</div>
+            </div>
+          </div>
+          <!-- Subtle Boot Progress Shimmer -->
+          <div class="w-36 h-1 rounded-full bg-white/10 overflow-hidden relative">
+            <div class="boot-shimmer-bar absolute inset-y-0 left-0 w-1/2 rounded-full bg-gradient-to-r from-transparent via-white to-transparent"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Plug In Charger Trigger (Visible only in 0% Depleted State) -->
+        <div id="deadBatteryActions" class="w-full">
+          <button onclick="plugInCharger(true)" class="w-full py-3.5 rounded-2xl bg-white/10 hover:bg-white/16 border border-white/15 text-white font-semibold text-xs tracking-wide shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+            <span class="text-emerald-400">⚡</span>
+            <span>Plug In Charger</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Low Battery Interactive Alert Banner (20% / 10%) -->
+      <div id="lowBatteryBanner" class="low-battery-banner p-3.5 rounded-3xl bg-slate-900/95 border border-amber-400/40 text-white shadow-2xl backdrop-blur-2xl">
+        <div class="flex items-start justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <div id="lowBattBannerIcon" class="w-9 h-9 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-base shrink-0">🪫</div>
+            <div>
+              <div id="lowBattBannerTitle" class="text-xs font-bold text-amber-300">Low Battery • 20% Remaining</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Enable Low Power Mode or connect a charger.</div>
+            </div>
+          </div>
+          <button onclick="dismissLowBatteryBanner()" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <button onclick="enableLowPowerFromBanner()" class="py-1.5 rounded-xl bg-amber-500 text-black font-bold text-[11px] hover:bg-amber-400 transition">Low Power Mode</button>
+          <button onclick="plugInFromBanner()" class="py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 font-bold text-[11px] hover:bg-emerald-500/35 transition">⚡ Plug In</button>
+        </div>
       </div>
 
       <!-- System Toast Notification -->
@@ -640,10 +845,11 @@
             <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
           </svg>
           <!-- Battery Indicator -->
-          <div class="flex items-center gap-1">
-            <span class="text-[10px] opacity-90">94%</span>
-            <div class="w-5 h-2.5 rounded-[3px] border border-white/60 p-[1.5px] flex items-center">
-              <div class="h-full w-[90%] bg-emerald-400 rounded-[1.5px]"></div>
+          <div class="flex items-center gap-1" id="statusBatteryWrap" title="Battery Status">
+            <span id="statusChargingBolt" class="hidden text-emerald-400 text-[11px] leading-none">⚡</span>
+            <span id="statusBatteryPct" class="text-[10px] font-bold opacity-95">100%</span>
+            <div id="statusBatteryShell" class="w-5 h-2.5 rounded-[3px] border border-white/65 p-[1.5px] flex items-center relative">
+              <div id="statusBatteryFill" class="h-full w-full bg-emerald-400 rounded-[1.5px] transition-all duration-300"></div>
             </div>
           </div>
         </div>
@@ -701,41 +907,14 @@
         <div class="relative z-10 mt-8 text-center select-none">
           <div id="lockDate" class="text-xs font-semibold tracking-[0.18em] text-white/80 uppercase">Saturday, November 28</div>
           <div id="lockClock" class="text-[82px] leading-none font-bold tracking-tight mt-2 drop-shadow-md">18:55</div>
-          <div class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-[11px] font-medium text-white/90">
-            <span>🌙</span>
-            <span>9°C • Clear</span>
-          </div>
-        </div>
-
-        <!-- Clean Minimalist Lock Status / PIN Pad -->
-        <div class="relative z-10 my-auto flex flex-col items-center justify-center">
-          <div id="lockMinimalHint" class="text-center space-y-1 opacity-75">
-            <div class="text-xs font-medium tracking-wide">AetherOS Locked</div>
-            <div class="text-[11px] text-white/60">2 unread messages</div>
-          </div>
-
-          <!-- PIN Pad Modal (Hidden until requested) -->
-          <div id="pinPadContainer" class="hidden flex-col items-center bg-slate-950/85 backdrop-blur-2xl rounded-3xl p-4 border border-white/15 w-full max-w-[270px] shadow-2xl">
-            <div class="text-xs font-medium text-white/80 mb-2">Enter Passcode (1234)</div>
-            <div id="pinDots" class="flex gap-3 mb-4">
-              <span class="w-3 h-3 rounded-full border border-white/60"></span>
-              <span class="w-3 h-3 rounded-full border border-white/60"></span>
-              <span class="w-3 h-3 rounded-full border border-white/60"></span>
-              <span class="w-3 h-3 rounded-full border border-white/60"></span>
+          <div class="flex items-center justify-center gap-2 mt-3">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-[11px] font-medium text-white/90">
+              <span>🌙</span>
+              <span>9°C • Clear</span>
             </div>
-            <div class="grid grid-cols-3 gap-2.5 w-full">
-              <button onclick="enterPinDigit('1')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">1</button>
-              <button onclick="enterPinDigit('2')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">2</button>
-              <button onclick="enterPinDigit('3')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">3</button>
-              <button onclick="enterPinDigit('4')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">4</button>
-              <button onclick="enterPinDigit('5')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">5</button>
-              <button onclick="enterPinDigit('6')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">6</button>
-              <button onclick="enterPinDigit('7')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">7</button>
-              <button onclick="enterPinDigit('8')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">8</button>
-              <button onclick="enterPinDigit('9')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">9</button>
-              <button onclick="togglePinPad(false)" class="h-11 rounded-2xl text-xs text-white/70 hover:text-white">Cancel</button>
-              <button onclick="enterPinDigit('0')" class="h-11 rounded-2xl bg-white/15 hover:bg-white/25 font-semibold text-base">0</button>
-              <button onclick="clearPin()" class="h-11 rounded-2xl text-xs text-white/70 hover:text-white">⌫</button>
+            <div id="lockChargingPill" class="hidden items-center gap-1 px-3 py-1 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-400/35 text-[11px] font-bold text-emerald-300">
+              <span>⚡</span>
+              <span id="lockChargingPctText">3% Charged</span>
             </div>
           </div>
         </div>
@@ -765,6 +944,35 @@
             <button onclick="biometricUnlock()" class="hover:text-white underline-offset-2 hover:underline">Tap Fingerprint to Unlock</button>
             <span>•</span>
             <button onclick="togglePinPad(true)" class="hover:text-white underline-offset-2 hover:underline">Use PIN</button>
+          </div>
+        </div>
+
+        <!-- PIN Passcode Keypad Overlay -->
+        <div id="pinPadContainer" class="hidden absolute inset-0 z-20 bg-black/75 backdrop-blur-2xl flex-col items-center justify-between py-14 px-8">
+          <div class="text-center space-y-3 mt-4">
+            <div class="text-xs font-semibold tracking-widest uppercase text-white/75">Enter Passcode</div>
+            <div class="text-[11px] text-white/50">Default PIN: 1234</div>
+            <div id="pinDots" class="flex items-center justify-center gap-3.5 pt-2">
+              <span class="w-3 h-3 rounded-full border border-white/60"></span>
+              <span class="w-3 h-3 rounded-full border border-white/60"></span>
+              <span class="w-3 h-3 rounded-full border border-white/60"></span>
+              <span class="w-3 h-3 rounded-full border border-white/60"></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 w-full max-w-[240px]">
+            <button onclick="enterPinDigit('1')" class="h-14 rounded-full bg-white/15 hover:bg-white/25 text-lg font-semibold transition">1</button>
+            <button onclick="enterPinDigit('2')" class="h-14 rounded-full bg-white/15 hover:bg-white/25 text-lg font-semibold transition">2</button>
+            <button onclick="enterPinDigit('3')" class="h-14 rounded-full bg-white/15 hover:bg-white/25 text-lg font-semibold transition">3</button>
+            <button onclick="enterPinDigit('4')" class="h-14 rounded-full bg-white/15 hover:bg-white/25 text-lg font-semibold transition">4</button>
+            <button onclick="enterPinDigit('5')" class="h-14 rounded-full bg-white/15 hover:bg-white/25 text-lg font-semibold transition">5</button>
+            <button onclick="enterPinDigit('6')" class="h-14 rounded-full bg-white/15 hover:bg-white/25 text-lg font-semibold transition">6</button>
+            <button onclick="enterPinDigit('7')" class="h-14 rounded-full bg-white/15 hover:bg-white/25 text-lg font-semibold transition">7</button>
+            <button onclick="enterPinDigit('8')" class="h-14 rounded-full bg-white/15 hover:bg-white/25 text-lg font-semibold transition">8</button>
+            <button onclick="enterPinDigit('9')" class="h-14 rounded-full bg-white/15 hover:bg-white/25 text-lg font-semibold transition">9</button>
+            <button onclick="togglePinPad(false)" class="h-14 rounded-full text-xs font-semibold text-white/75 hover:text-white">Cancel</button>
+            <button onclick="enterPinDigit('0')" class="h-14 rounded-full bg-white/15 hover:bg-white/25 text-lg font-semibold transition">0</button>
+            <button onclick="clearPin()" class="h-14 rounded-full text-xs font-semibold text-white/75 hover:text-white">⌫</button>
           </div>
         </div>
       </section>
@@ -873,6 +1081,16 @@
             </div>
             <span class="text-[11px] font-medium text-white drop-shadow">TikTok</span>
           </button>
+
+          <!-- YouTube -->
+          <button onclick="openApp('youtube')" class="app-icon-btn flex flex-col items-center gap-1.5">
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-white border border-white/40 shadow-lg flex items-center justify-center relative overflow-hidden">
+              <div class="w-11 h-7 rounded-[9px] bg-[#FF0000] flex items-center justify-center shadow-sm">
+                <svg class="w-4 h-4 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">YouTube</span>
+          </button>
         </div>
 
         <!-- Spotlight Search Pill -->
@@ -946,6 +1164,62 @@
                 </div>
               </div>
               <button onclick="lockDevice()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-400 text-xs font-semibold hover:bg-rose-500/30">Lock Now</button>
+            </div>
+          </div>
+
+          <!-- Battery & Power Management Section -->
+          <div class="p-4 rounded-3xl bg-[var(--card-bg)] border border-[var(--border-glass)] space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Battery & Power</div>
+              <span id="settingsBattStatusPill" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">100% • Charged</span>
+            </div>
+
+            <!-- Live Battery Bar & Estimate -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-baseline">
+                <span id="settingsBattBigPct" class="text-2xl font-extrabold tracking-tight">100%</span>
+                <span id="settingsBattEstimate" class="text-[11px] text-[var(--text-secondary)]">~7h 30m remaining</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-black/25 overflow-hidden p-0.5 border border-[var(--border-glass)]">
+                <div id="settingsBattProgressBar" class="h-full w-full rounded-full bg-emerald-400 transition-all duration-300"></div>
+              </div>
+            </div>
+
+            <!-- Plug In / Unplug Charger Button -->
+            <div class="flex items-center justify-between pt-1">
+              <div>
+                <div class="text-xs font-semibold">65W HyperCharge Adapter</div>
+                <div id="settingsChargerSub" class="text-[10px] text-[var(--text-secondary)]">Unplugged • Running on battery</div>
+              </div>
+              <button id="settingsChargerBtn" onclick="toggleCharger()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-bold shadow hover:bg-emerald-400 transition">
+                ⚡ Plug In
+              </button>
+            </div>
+
+            <!-- Low Power Mode Toggle -->
+            <div class="flex items-center justify-between pt-1 border-t border-[var(--border-glass)]">
+              <div>
+                <div class="text-xs font-semibold">Low Power Mode</div>
+                <div class="text-[10px] text-[var(--text-secondary)]">Reduces background drain by 50%</div>
+              </div>
+              <button id="settingsLowPowerToggle" onclick="toggleLowPowerMode()" class="w-12 h-7 rounded-full bg-slate-700 p-1 transition relative">
+                <span id="settingsLowPowerKnob" class="block w-5 h-5 rounded-full bg-white transition-transform"></span>
+              </button>
+            </div>
+
+            <!-- Simulation Drain Speed Selector -->
+            <div class="pt-1 border-t border-[var(--border-glass)] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-[var(--text-secondary)]">Simulation Drain Speed</span>
+                <button onclick="drainBatteryForTesting()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 text-[10px] font-bold transition">
+                  Drain to 2%
+                </button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setBatteryDrainSpeed('normal')" id="drainSpeed-normal" class="py-1.5 rounded-xl bg-indigo-500 text-white text-[11px] font-bold transition">Normal 1x</button>
+                <button onclick="setBatteryDrainSpeed('fast')" id="drainSpeed-fast" class="py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold transition">Fast 5x</button>
+                <button onclick="setBatteryDrainSpeed('stress')" id="drainSpeed-stress" class="py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold transition">Turbo 20x</button>
+              </div>
             </div>
           </div>
 
@@ -1399,6 +1673,247 @@
         </div>
       </div>
 
+      <!-- 10. YOUTUBE APP -->
+      <div id="app-youtube" class="app-window !pt-11 !pb-6">
+        <!-- Top YouTube Header -->
+        <header id="ytMainHeader" class="px-4 py-2 border-b border-[var(--border-glass)] flex items-center justify-between shrink-0">
+          <!-- Brand Logo -->
+          <div id="ytBrandLogo" onclick="switchYouTubeTab('home')" class="flex items-center gap-1.5 cursor-pointer">
+            <div class="w-7 h-5 rounded-[6px] bg-[#FF0000] flex items-center justify-center shadow-sm">
+              <svg class="w-3 h-3 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <span class="font-extrabold text-base tracking-tighter">YouTube</span>
+          </div>
+
+          <!-- Expandable Search Bar -->
+          <div id="ytSearchBarBox" class="hidden flex-1 items-center gap-2">
+            <button onclick="toggleYouTubeSearch(false)" class="p-1.5 rounded-full hover:bg-white/10 text-xs font-bold">←</button>
+            <input id="ytSearchInput" type="text" oninput="handleYouTubeSearch()" placeholder="Search YouTube..." class="flex-1 px-3.5 py-1.5 rounded-full bg-[var(--input-bg)] border border-[var(--border-glass)] text-xs focus:outline-none focus:border-red-500" />
+            <button onclick="clearYouTubeSearch()" class="text-xs text-[var(--text-secondary)] px-1">✕</button>
+          </div>
+
+          <!-- Header Action Icons -->
+          <div id="ytHeaderActions" class="flex items-center gap-2.5">
+            <button onclick="showToast('Searching for Chromecast devices...', 'bg-red-500')" class="p-1.5 rounded-full hover:bg-white/10 transition" title="Cast">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><line x1="2" y1="20" x2="2.01" y2="20"/></svg>
+            </button>
+            <button onclick="showToast('3 new uploads from subscribed channels', 'bg-red-500')" class="relative p-1.5 rounded-full hover:bg-white/10 transition" title="Notifications">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#FF0000]"></span>
+            </button>
+            <button onclick="toggleYouTubeSearch(true)" class="p-1.5 rounded-full hover:bg-white/10 transition" title="Search">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- TAB 1: HOME FEED VIEW -->
+        <div id="ytView-home" class="flex-1 flex flex-col overflow-hidden">
+          <!-- Category Filter Chips -->
+          <div id="ytCategoryChips" class="px-3 py-2 border-b border-[var(--border-glass)] flex gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
+          <!-- Video Cards Feed -->
+          <div id="ytHomeFeedList" class="flex-1 overflow-y-auto pb-4 space-y-4 no-scrollbar"></div>
+        </div>
+
+        <!-- TAB 2: SHORTS VIEW -->
+        <div id="ytView-shorts" class="hidden relative flex-1 flex-col overflow-hidden bg-black text-white">
+          <div id="ytShortsContainer" class="yt-shorts-feed no-scrollbar"></div>
+
+          <!-- Shorts Comments Slide-up Drawer -->
+          <div id="ytShortCommentsDrawer" class="hidden absolute inset-0 z-30 flex-col justify-end bg-black/60">
+            <div class="flex-1" onclick="closeYtShortComments()"></div>
+            <div class="h-[62%] bg-neutral-900 border-t border-white/15 rounded-t-3xl flex flex-col overflow-hidden">
+              <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+                <span id="ytShortCommentsTitle" class="text-xs font-bold">Comments</span>
+                <button onclick="closeYtShortComments()" class="w-6 h-6 rounded-full bg-white/10 text-xs">✕</button>
+              </div>
+              <div id="ytShortCommentsList" class="flex-1 overflow-y-auto p-3 space-y-2.5 no-scrollbar"></div>
+              <form onsubmit="postYtShortComment(event)" class="p-2.5 border-t border-white/10 flex gap-2">
+                <input id="ytShortCommentInput" type="text" placeholder="Add a comment..." class="flex-1 px-3 py-1.5 rounded-full bg-white/10 text-xs text-white focus:outline-none" />
+                <button type="submit" class="px-3 py-1.5 rounded-full bg-[#FF0000] text-xs font-bold">Post</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SUBSCRIPTIONS VIEW -->
+        <div id="ytView-subs" class="hidden flex-1 flex-col overflow-hidden">
+          <div class="px-3 py-2.5 border-b border-[var(--border-glass)] flex gap-3 overflow-x-auto no-scrollbar shrink-0" id="ytSubsChannelBar"></div>
+          <div id="ytSubsFeedList" class="flex-1 overflow-y-auto pb-4 space-y-4 no-scrollbar"></div>
+        </div>
+
+        <!-- TAB 4: LIBRARY / YOU VIEW -->
+        <div id="ytView-library" class="hidden flex-1 flex-col overflow-y-auto p-4 space-y-4 no-scrollbar">
+          <div class="flex items-center gap-3 pb-2 border-b border-[var(--border-glass)]">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-red-600 to-amber-500 text-white font-extrabold text-lg flex items-center justify-center shadow">Æ</div>
+            <div>
+              <div class="font-bold text-sm">Aether Creator</div>
+              <div class="text-[11px] text-[var(--text-secondary)]">@aether_creator • View channel</div>
+            </div>
+          </div>
+
+          <!-- Watch History Section -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">History</span>
+              <span id="ytHistoryCount" class="text-[10px] text-[var(--text-secondary)]">0 watched</span>
+            </div>
+            <div id="ytHistoryRow" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+
+          <!-- Watch Later Playlist -->
+          <div class="p-3.5 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-base">🕒</span>
+                <div>
+                  <div class="text-xs font-bold">Watch Later</div>
+                  <div id="ytWatchLaterCount" class="text-[10px] text-[var(--text-secondary)]">0 videos</div>
+                </div>
+              </div>
+            </div>
+            <div id="ytWatchLaterList" class="space-y-2"></div>
+          </div>
+
+          <!-- Liked Videos Playlist -->
+          <div class="p-3.5 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-base">👍</span>
+                <div>
+                  <div class="text-xs font-bold">Liked Videos</div>
+                  <div id="ytLikedCount" class="text-[10px] text-[var(--text-secondary)]">0 videos</div>
+                </div>
+              </div>
+            </div>
+            <div id="ytLikedList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- FULL INTERACTIVE WATCH VIEW OVERLAY (Inside YouTube App) -->
+        <div id="ytWatchOverlay" class="hidden absolute inset-0 z-35 bg-[var(--surface-solid)] flex-col overflow-hidden">
+          <!-- 16:9 Interactive Canvas Video Player -->
+          <div id="ytPlayerContainer" class="relative w-full aspect-video bg-black shrink-0 select-none overflow-hidden">
+            <canvas id="ytPlayerCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Top Player Overlay Bar -->
+            <div class="absolute top-0 inset-x-0 p-2.5 bg-gradient-to-b from-black/75 to-transparent flex items-center justify-between text-white">
+              <button onclick="closeYouTubeWatch()" class="w-7 h-7 rounded-full bg-black/50 hover:bg-black/75 flex items-center justify-center text-xs font-bold" title="Minimize">⌄</button>
+              <div class="flex items-center gap-1.5">
+                <button onclick="toggleYouTubeSound()" id="ytPlayerMuteBtn" class="px-2.5 py-1 rounded-full bg-black/55 border border-white/15 text-[10px] font-semibold flex items-center gap-1">
+                  <span id="ytMuteIcon">🔇</span>
+                  <span id="ytMuteText">Unmute</span>
+                </button>
+                <button onclick="cycleYouTubeSpeed()" id="ytSpeedBtn" class="px-2 py-1 rounded-full bg-black/55 border border-white/15 text-[10px] font-bold">1x</button>
+                <button onclick="toggleYouTubeFullscreen()" class="w-7 h-7 rounded-full bg-black/55 border border-white/15 flex items-center justify-center text-[11px]" title="Toggle Fullscreen">⛶</button>
+              </div>
+            </div>
+
+            <!-- Center Transport Controls -->
+            <div class="absolute inset-0 flex items-center justify-center gap-6 pointer-events-none">
+              <button onclick="skipYouTubeTime(-10)" class="pointer-events-auto w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white text-[11px] font-bold flex items-center justify-center backdrop-blur-sm">-10s</button>
+              <button onclick="toggleYouTubePlay()" id="ytCenterPlayBtn" class="pointer-events-auto w-12 h-12 rounded-full bg-black/60 hover:bg-[#FF0000] text-white text-lg flex items-center justify-center backdrop-blur-md transition shadow-lg">⏸</button>
+              <button onclick="skipYouTubeTime(10)" class="pointer-events-auto w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white text-[11px] font-bold flex items-center justify-center backdrop-blur-sm">+10s</button>
+            </div>
+
+            <!-- Bottom Scrubber & Live Timestamp -->
+            <div class="absolute bottom-0 inset-x-0 px-3 pb-2 pt-4 bg-gradient-to-t from-black/85 to-transparent text-white space-y-1">
+              <div class="flex justify-between text-[10px] font-mono opacity-90">
+                <span id="ytPlayerTimeLabel">0:00 / 12:45</span>
+                <span id="ytPlayerQualityLabel" class="text-red-400 font-bold">4K HDR • 60FPS</span>
+              </div>
+              <input id="ytPlayerScrubber" type="range" min="0" max="100" value="0" oninput="seekYouTubeVideo(this.value)" class="w-full h-1 accent-[#FF0000] cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Scrollable Watch Metadata, Actions, Comments & Up Next -->
+          <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5 no-scrollbar">
+            <!-- Title & Expandable Description -->
+            <div>
+              <h2 id="ytWatchTitle" class="text-sm font-bold leading-snug">Video Title</h2>
+              <div onclick="toggleYouTubeDescription()" class="text-[11px] text-[var(--text-secondary)] mt-1 flex items-center gap-1.5 cursor-pointer">
+                <span id="ytWatchMeta">1.2M views • 2 days ago</span>
+                <span class="font-semibold text-[var(--text-primary)]" id="ytDescToggleText">...more</span>
+              </div>
+              <div id="ytWatchDescriptionBox" class="hidden mt-2 p-3 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)] text-[11px] leading-relaxed text-[var(--text-secondary)]"></div>
+            </div>
+
+            <!-- Channel Info + Subscribe Button -->
+            <div class="flex items-center justify-between gap-2 py-1">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div id="ytWatchAvatar" class="w-9 h-9 rounded-full bg-indigo-500 text-white font-bold flex items-center justify-center text-base shrink-0">🎬</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1">
+                    <span id="ytWatchChannel" class="text-xs font-bold truncate">Channel Name</span>
+                    <span class="text-[10px] text-sky-400">✓</span>
+                  </div>
+                  <div id="ytWatchSubsCount" class="text-[10px] text-[var(--text-secondary)]">1.45M subscribers</div>
+                </div>
+              </div>
+              <button onclick="toggleYouTubeSubscribe()" id="ytWatchSubBtn" class="px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-bold shrink-0 transition">Subscribe</button>
+            </div>
+
+            <!-- Action Pills Row (Like, Dislike, Share, Watch Later) -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              <div class="flex items-center rounded-full bg-[var(--card-bg)] border border-[var(--border-glass)] overflow-hidden shrink-0">
+                <button onclick="toggleYouTubeLike()" id="ytWatchLikeBtn" class="px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 hover:bg-white/10">
+                  <span>👍</span>
+                  <span id="ytWatchLikeCount">48K</span>
+                </button>
+                <div class="w-[1px] h-4 bg-[var(--border-glass)]"></div>
+                <button onclick="toggleYouTubeDislike()" id="ytWatchDislikeBtn" class="px-2.5 py-1.5 text-xs hover:bg-white/10">👎</button>
+              </div>
+
+              <button onclick="shareYouTubeVideo()" class="px-3 py-1.5 rounded-full bg-[var(--card-bg)] border border-[var(--border-glass)] text-xs font-semibold flex items-center gap-1 shrink-0 hover:bg-white/10">
+                <span>↗</span><span>Share</span>
+              </button>
+
+              <button onclick="toggleYouTubeWatchLater()" id="ytWatchSaveBtn" class="px-3 py-1.5 rounded-full bg-[var(--card-bg)] border border-[var(--border-glass)] text-xs font-semibold flex items-center gap-1 shrink-0 hover:bg-white/10">
+                <span>🕒</span><span id="ytWatchSaveText">Save</span>
+              </button>
+            </div>
+
+            <!-- Interactive Comments Card -->
+            <div class="p-3 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-glass)] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Comments <span id="ytWatchCommentCount" class="text-[var(--text-secondary)] font-normal">128</span></span>
+              </div>
+              <form onsubmit="postYouTubeComment(event)" class="flex items-center gap-2">
+                <input id="ytWatchCommentInput" type="text" placeholder="Add a public comment..." class="flex-1 px-3 py-1.5 rounded-full bg-[var(--input-bg)] border border-[var(--border-glass)] text-xs focus:outline-none focus:border-red-500" />
+                <button type="submit" class="px-3 py-1.5 rounded-full bg-[#FF0000] text-white text-[11px] font-bold">Post</button>
+              </form>
+              <div id="ytWatchCommentsList" class="space-y-2 max-h-36 overflow-y-auto no-scrollbar"></div>
+            </div>
+
+            <!-- Up Next Queue -->
+            <div class="space-y-2.5 pb-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Up Next</div>
+              <div id="ytUpNextList" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom YouTube Navigation Bar -->
+        <nav class="h-12 bg-[var(--surface-solid)] border-t border-[var(--border-glass)] px-2 flex items-center justify-around shrink-0 z-30">
+          <button onclick="switchYouTubeTab('home')" id="ytNav-home" class="flex flex-col items-center gap-0.5 text-[#FF0000]">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span class="text-[9px] font-semibold">Home</span>
+          </button>
+          <button onclick="switchYouTubeTab('shorts')" id="ytNav-shorts" class="flex flex-col items-center gap-0.5 text-[var(--text-secondary)]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span class="text-[9px] font-semibold">Shorts</span>
+          </button>
+          <button onclick="switchYouTubeTab('subs')" id="ytNav-subs" class="flex flex-col items-center gap-0.5 text-[var(--text-secondary)]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M7 3h10"/></svg>
+            <span class="text-[9px] font-semibold">Subscriptions</span>
+          </button>
+          <button onclick="switchYouTubeTab('library')" id="ytNav-library" class="flex flex-col items-center gap-0.5 text-[var(--text-secondary)]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="text-[9px] font-semibold">You</span>
+          </button>
+        </nav>
+      </div>
+
       <!-- ================= SPOTLIGHT SEARCH OVERLAY ================= -->
       <div id="spotlightOverlay" class="spotlight-overlay">
         <div class="flex items-center gap-2 bg-white/15 border border-white/25 rounded-2xl px-4 py-3 text-white">
@@ -1480,9 +1995,10 @@
         </div>
 
         <!-- Bottom Action Strip -->
-        <div class="flex justify-between gap-3">
-          <button onclick="closeControlCenter(); lockDevice()" class="flex-1 py-3 rounded-2xl bg-white/12 border border-white/15 text-xs font-semibold hover:bg-white/20">🔒 Lock Screen</button>
-          <button onclick="closeControlCenter(); openApp('settings')" class="flex-1 py-3 rounded-2xl bg-white/12 border border-white/15 text-xs font-semibold hover:bg-white/20">⚙️ All Settings</button>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="toggleCharger()" id="ccChargerBtn" class="py-2.5 px-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/30 transition">⚡ Charge</button>
+          <button onclick="toggleLowPowerMode()" id="ccLowPowerBtn" class="py-2.5 px-2 rounded-2xl bg-white/12 border border-white/15 text-[11px] font-semibold hover:bg-white/20 transition">🪫 Low Pwr</button>
+          <button onclick="closeControlCenter(); lockDevice()" class="py-2.5 px-2 rounded-2xl bg-white/12 border border-white/15 text-[11px] font-semibold hover:bg-white/20 transition">🔒 Lock</button>
         </div>
       </div>
 
@@ -1505,7 +2021,7 @@
        ========================================================================== */
     const OSState = {
       isLocked: true,
-      isSleeping: false,
+      isSleeping: true,
       darkMode: true,
       wallpaper: 'wp-nebula',
       brightness: 100,
@@ -1518,7 +2034,17 @@
       pinBuffer: '',
       correctPin: '1234',
       islandExpanded: false,
-      lastPillTap: 0
+      lastPillTap: 0,
+      battery: {
+        level: 100,
+        isCharging: false,
+        lowPowerMode: false,
+        drainSpeed: 'normal', // 'normal' | 'fast' | 'stress'
+        isDead: false,
+        isBooting: false,
+        warned20: false,
+        warned10: false
+      }
     };
 
     const APP_META = {
@@ -1530,7 +2056,8 @@
       browser: { name: 'AetherWeb', color: 'from-sky-400 to-blue-600', icon: '🧭' },
       camera: { name: 'Camera', color: 'from-indigo-500 to-purple-700', icon: '📷' },
       gallery: { name: 'Gallery', color: 'from-fuchsia-500 to-indigo-500', icon: '🖼️' },
-      tiktok: { name: 'TikTok', color: 'from-cyan-500 to-rose-600', icon: '🎶' }
+      tiktok: { name: 'TikTok', color: 'from-cyan-500 to-rose-600', icon: '🎶' },
+      youtube: { name: 'YouTube', color: 'from-red-600 to-rose-700', icon: '▶️' }
     };
 
     /* ==========================================================================
@@ -1550,6 +2077,368 @@
     }
     setInterval(updateSystemClocks, 1000);
     updateSystemClocks();
+
+    /* ==========================================================================
+       Realistic Battery & Power Management Engine (Starts at 100%)
+       ========================================================================== */
+    let batteryTickAccumulator = 0;
+
+    function getActiveDrainMultiplier() {
+      let mult = 1.0;
+      // High-power apps drain faster
+      if (OSState.activeApp === 'youtube' && typeof ytIsPlaying !== 'undefined' && ytIsPlaying) mult += 0.65;
+      else if (OSState.activeApp === 'tiktok') mult += 0.6;
+      else if (OSState.activeApp === 'camera') mult += 0.7;
+      else if (typeof isPlayingMusic !== 'undefined' && isPlayingMusic) mult += 0.35;
+
+      // Screen brightness factor
+      if (OSState.brightness > 80) mult += 0.2;
+      if (OSState.isSleeping) mult *= 0.25;
+
+      // Low Power Mode cuts drain in half
+      if (OSState.battery.lowPowerMode) mult *= 0.5;
+      return mult;
+    }
+
+    function updateBatteryUI() {
+      const batt = OSState.battery;
+      const pct = Math.max(0, Math.min(100, Math.round(batt.level)));
+
+      // Status Bar elements
+      const pctEl = document.getElementById('statusBatteryPct');
+      const fillEl = document.getElementById('statusBatteryFill');
+      const boltEl = document.getElementById('statusChargingBolt');
+      const shellEl = document.getElementById('statusBatteryShell');
+
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (fillEl) {
+        fillEl.style.width = `${Math.max(4, pct)}%`;
+        let fillColor = 'bg-emerald-400';
+        if (batt.isCharging) fillColor = 'bg-emerald-400';
+        else if (pct <= 20) fillColor = 'bg-rose-500';
+        else if (batt.lowPowerMode) fillColor = 'bg-amber-400';
+        fillEl.className = `h-full rounded-[1.5px] transition-all duration-300 ${fillColor}`;
+      }
+      if (boltEl) boltEl.classList.toggle('hidden', !batt.isCharging);
+      if (shellEl) {
+        shellEl.className = `w-5 h-2.5 rounded-[3px] border ${batt.isCharging ? 'border-emerald-400' : 'border-white/65'} p-[1.5px] flex items-center relative`;
+      }
+
+      // Settings -> Battery & Power UI
+      const bigPct = document.getElementById('settingsBattBigPct');
+      const statusPill = document.getElementById('settingsBattStatusPill');
+      const estEl = document.getElementById('settingsBattEstimate');
+      const progBar = document.getElementById('settingsBattProgressBar');
+      const chargerSub = document.getElementById('settingsChargerSub');
+      const chargerBtn = document.getElementById('settingsChargerBtn');
+      const lpKnob = document.getElementById('settingsLowPowerKnob');
+      const lpToggle = document.getElementById('settingsLowPowerToggle');
+
+      if (bigPct) bigPct.textContent = `${pct}%`;
+      if (progBar) {
+        progBar.style.width = `${pct}%`;
+        progBar.className = `h-full rounded-full transition-all duration-300 ${
+          batt.isCharging ? 'bg-emerald-400' : pct <= 20 ? 'bg-rose-500' : batt.lowPowerMode ? 'bg-amber-400' : 'bg-emerald-400'
+        }`;
+      }
+
+      if (statusPill) {
+        if (batt.isCharging) {
+          statusPill.textContent = pct === 100 ? '100% • Fully Charged' : `${pct}% • Charging ⚡`;
+          statusPill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold';
+        } else if (batt.lowPowerMode) {
+          statusPill.textContent = `${pct}% • Low Power`;
+          statusPill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-bold';
+        } else {
+          statusPill.textContent = `${pct}% • On Battery`;
+          statusPill.className = 'px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 text-[10px] font-bold';
+        }
+      }
+
+      if (estEl) {
+        if (batt.isCharging) {
+          const minsToFull = Math.max(0, Math.round((100 - pct) * 0.45));
+          estEl.textContent = pct === 100 ? 'Battery full' : `${minsToFull}m until full`;
+        } else {
+          const minsLeft = Math.round(pct * (batt.lowPowerMode ? 6.5 : 4.5));
+          const h = Math.floor(minsLeft / 60);
+          const m = minsLeft % 60;
+          estEl.textContent = `~${h}h ${m}m remaining`;
+        }
+      }
+
+      if (chargerSub) {
+        chargerSub.textContent = batt.isCharging
+          ? 'Connected • 65W PD HyperCharge active'
+          : 'Unplugged • Running on battery';
+      }
+      if (chargerBtn) {
+        chargerBtn.textContent = batt.isCharging ? 'Unplug' : '⚡ Plug In';
+        chargerBtn.className = batt.isCharging
+          ? 'px-3.5 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold hover:bg-white/25 transition'
+          : 'px-3.5 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-bold shadow hover:bg-emerald-400 transition';
+      }
+
+      if (lpKnob && lpToggle) {
+        lpKnob.style.transform = batt.lowPowerMode ? 'translateX(20px)' : 'translateX(0px)';
+        lpToggle.className = `w-12 h-7 rounded-full ${batt.lowPowerMode ? 'bg-amber-500' : 'bg-slate-700'} p-1 transition relative`;
+      }
+
+      // Control Center Quick Buttons
+      const ccCharger = document.getElementById('ccChargerBtn');
+      const ccLowPwr = document.getElementById('ccLowPowerBtn');
+      if (ccCharger) {
+        ccCharger.textContent = batt.isCharging ? '⚡ Charging' : '⚡ Charge';
+        ccCharger.className = batt.isCharging
+          ? 'py-2.5 px-2 rounded-2xl bg-emerald-500 text-black text-[11px] font-extrabold transition'
+          : 'py-2.5 px-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/30 transition';
+      }
+      if (ccLowPwr) {
+        ccLowPwr.className = batt.lowPowerMode
+          ? 'py-2.5 px-2 rounded-2xl bg-amber-500 text-black text-[11px] font-extrabold transition'
+          : 'py-2.5 px-2 rounded-2xl bg-white/12 border border-white/15 text-[11px] font-semibold hover:bg-white/20 transition';
+      }
+
+      // Lock Screen Charging Pill
+      const lockChargePill = document.getElementById('lockChargingPill');
+      const lockChargeText = document.getElementById('lockChargingPctText');
+      if (lockChargePill && lockChargeText) {
+        lockChargePill.classList.toggle('hidden', !batt.isCharging);
+        lockChargePill.classList.toggle('inline-flex', batt.isCharging);
+        lockChargeText.textContent = `${pct}% Charged`;
+      }
+
+      // Dead Battery iPhone-Style Charging Symbol & 3% AetherOS Logo Boot Sequence
+      const bootPct = document.getElementById('bootChargePct');
+      const iphoneFill = document.getElementById('iphoneChargeFillBar');
+      if (batt.isDead && batt.isCharging && !batt.isBooting) {
+        if (bootPct) bootPct.textContent = `${pct}% Charged`;
+        if (iphoneFill) {
+          // Visual width scales clearly from 1% to 3% inside the battery symbol
+          const visualWidth = pct === 1 ? 14 : pct === 2 ? 24 : 34;
+          iphoneFill.style.width = `${visualWidth}%`;
+        }
+        if (pct >= 3) {
+          startAetherBootSequence();
+        }
+      }
+    }
+
+    function triggerDeadBatteryState() {
+      const batt = OSState.battery;
+      if (batt.isDead) return;
+      batt.level = 0;
+      batt.isDead = true;
+      batt.isBooting = false;
+      batt.isCharging = false;
+
+      // Stop all active media & camera streams
+      if (typeof isPlayingMusic !== 'undefined' && isPlayingMusic) togglePlayMusic();
+      if (typeof stopTikTokAudio === 'function') stopTikTokAudio();
+      if (typeof stopYouTubePlayback === 'function') stopYouTubePlayback();
+      if (typeof stopCameraSimulation === 'function') stopCameraSimulation();
+
+      dismissLowBatteryBanner();
+      closeControlCenter();
+      closeSpotlight();
+      closeRecents();
+      closeActiveApp();
+
+      // Show 0% Depleted Battery Screen inside .phone-screen
+      const deadScreen = document.getElementById('deadBatteryScreen');
+      document.getElementById('deadBatteryPromptView').classList.remove('hidden');
+      document.getElementById('deadBatteryChargingView').classList.add('hidden');
+      document.getElementById('deadBatteryChargingView').classList.remove('flex');
+      document.getElementById('aetherBootLogoView').classList.add('hidden');
+      document.getElementById('aetherBootLogoView').classList.remove('flex');
+      document.getElementById('deadBatteryActions').classList.remove('hidden');
+      deadScreen.classList.add('active');
+      flashDeadBatteryIcon();
+      updateBatteryUI();
+    }
+
+    function flashDeadBatteryIcon() {
+      const sym = document.getElementById('deadBatterySymbolWrap');
+      if (!sym) return;
+      sym.classList.remove('dead-battery-flash');
+      void sym.offsetWidth;
+      sym.classList.add('dead-battery-flash');
+    }
+
+    function plugInCharger(fromDeadScreen = false) {
+      const batt = OSState.battery;
+      batt.isCharging = true;
+      dismissLowBatteryBanner();
+
+      if (batt.isDead || fromDeadScreen) {
+        // Stage 2: Keep OS off and show iPhone-style green charging battery symbol
+        document.getElementById('deadBatteryPromptView').classList.add('hidden');
+        document.getElementById('deadBatteryActions').classList.add('hidden');
+        document.getElementById('aetherBootLogoView').classList.add('hidden');
+        document.getElementById('aetherBootLogoView').classList.remove('flex');
+
+        const chView = document.getElementById('deadBatteryChargingView');
+        chView.classList.remove('hidden');
+        chView.classList.add('flex');
+
+        if (batt.level < 1) batt.level = 1;
+      } else {
+        showToast(`⚡ Charging Started (${Math.round(batt.level)}%)`, 'bg-emerald-400');
+      }
+      updateBatteryUI();
+    }
+
+    function unplugCharger() {
+      OSState.battery.isCharging = false;
+      showToast('Charger Unplugged', 'bg-slate-400');
+      updateBatteryUI();
+    }
+
+    function toggleCharger() {
+      if (OSState.battery.isCharging) unplugCharger();
+      else plugInCharger(false);
+    }
+
+    function startAetherBootSequence() {
+      const batt = OSState.battery;
+      if (batt.isBooting) return;
+      batt.isBooting = true;
+
+      // Stage 3: Transition from green battery symbol to pitch-black AetherOS Logo boot splash
+      document.getElementById('deadBatteryChargingView').classList.add('hidden');
+      document.getElementById('deadBatteryChargingView').classList.remove('flex');
+
+      const logoView = document.getElementById('aetherBootLogoView');
+      logoView.classList.remove('hidden');
+      logoView.classList.add('flex');
+
+      setTimeout(() => {
+        batt.isDead = false;
+        batt.isBooting = false;
+        OSState.isSleeping = false;
+        document.getElementById('sleepOverlay').classList.remove('sleeping');
+        document.getElementById('deadBatteryScreen').classList.remove('active');
+        lockDevice();
+        updateBatteryUI();
+        showToast(`⚡ AetherOS Booted (${Math.round(batt.level)}%)`, 'bg-emerald-400');
+      }, 2500);
+    }
+
+    function drainBatteryForTesting() {
+      const batt = OSState.battery;
+      if (batt.isDead) return;
+      if (batt.isCharging) unplugCharger();
+      batt.level = 2;
+      batt.warned20 = true;
+      batt.warned10 = true;
+      updateBatteryUI();
+      showToast('Battery set to 2% — shuts down in ~2s', 'bg-rose-500');
+    }
+
+    function toggleLowPowerMode() {
+      OSState.battery.lowPowerMode = !OSState.battery.lowPowerMode;
+      if (OSState.battery.lowPowerMode && OSState.brightness > 65) {
+        setBrightness(65);
+      }
+      showToast(
+        OSState.battery.lowPowerMode ? 'Low Power Mode Enabled' : 'Low Power Mode Off',
+        OSState.battery.lowPowerMode ? 'bg-amber-400' : 'bg-indigo-400'
+      );
+      updateBatteryUI();
+    }
+
+    function setBatteryDrainSpeed(mode) {
+      OSState.battery.drainSpeed = mode;
+      ['normal', 'fast', 'stress'].forEach(m => {
+        const btn = document.getElementById(`drainSpeed-${m}`);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'py-1.5 rounded-xl bg-indigo-500 text-white text-[11px] font-bold transition'
+          : 'py-1.5 rounded-xl bg-white/10 text-[11px] font-semibold transition';
+      });
+      const labels = { normal: 'Normal 1x', fast: 'Fast 5x', stress: 'Turbo 20x' };
+      showToast(`Battery Drain: ${labels[mode]}`);
+    }
+
+    function showLowBatteryBanner(pct) {
+      const banner = document.getElementById('lowBatteryBanner');
+      const title = document.getElementById('lowBattBannerTitle');
+      if (!banner || !title) return;
+      title.textContent = `Low Battery • ${pct}% Remaining`;
+      banner.classList.add('show');
+    }
+
+    function dismissLowBatteryBanner() {
+      document.getElementById('lowBatteryBanner')?.classList.remove('show');
+    }
+
+    function enableLowPowerFromBanner() {
+      if (!OSState.battery.lowPowerMode) toggleLowPowerMode();
+      dismissLowBatteryBanner();
+    }
+
+    function plugInFromBanner() {
+      plugInCharger(false);
+      dismissLowBatteryBanner();
+    }
+
+    // Real-time 1-second Battery Loop
+    setInterval(() => {
+      const batt = OSState.battery;
+
+      if (batt.isCharging) {
+        // When dead at 0%, climb 1% every ~1.5s so 0% -> 3% takes ~4.5s
+        if (batt.isDead) {
+          if (!batt.isBooting) {
+            batt.level = Math.min(3, +(batt.level + 0.68).toFixed(2));
+          }
+          updateBatteryUI();
+          return;
+        }
+
+        // Normal awake charging climbs smoothly up to 100%
+        if (batt.level < 100) {
+          batt.level = Math.min(100, batt.level + 1);
+          if (batt.level > 20) batt.warned20 = false;
+          if (batt.level > 10) batt.warned10 = false;
+          if (batt.level === 100) {
+            showToast('⚡ Battery Fully Charged (100%)', 'bg-emerald-400');
+          }
+        }
+        updateBatteryUI();
+        return;
+      }
+
+      if (batt.isDead) return;
+
+      // Calculate drain per second based on selected speed & active apps
+      const mult = getActiveDrainMultiplier();
+      let drainPerSec = 0.16 * mult; // Normal 1x
+      if (batt.drainSpeed === 'fast') drainPerSec = 0.8 * mult; // Fast 5x
+      if (batt.drainSpeed === 'stress') drainPerSec = 3.2 * mult; // Turbo 20x
+
+      batt.level = Math.max(0, batt.level - drainPerSec);
+      const roundedPct = Math.ceil(batt.level);
+
+      if (!OSState.isSleeping) {
+        if (roundedPct <= 20 && !batt.warned20 && roundedPct > 10) {
+          batt.warned20 = true;
+          showLowBatteryBanner(20);
+        } else if (roundedPct <= 10 && !batt.warned10 && roundedPct > 0) {
+          batt.warned10 = true;
+          showLowBatteryBanner(10);
+        }
+      }
+
+      if (batt.level <= 0) {
+        triggerDeadBatteryState();
+      } else {
+        updateBatteryUI();
+      }
+    }, 1000);
+
+    // Initialize Battery UI at 100%
+    updateBatteryUI();
 
     function showToast(msg, color = 'bg-indigo-400') {
       const toast = document.getElementById('osToast');
@@ -1595,14 +2484,15 @@
     function togglePinPad(show) {
       const pad = document.getElementById('pinPadContainer');
       const hint = document.getElementById('lockMinimalHint');
+      if (!pad) return;
       if (show) {
         pad.classList.remove('hidden');
         pad.classList.add('flex');
-        hint.classList.add('hidden');
+        if (hint) hint.classList.add('hidden');
       } else {
         pad.classList.add('hidden');
         pad.classList.remove('flex');
-        hint.classList.remove('hidden');
+        if (hint) hint.classList.remove('hidden');
         OSState.pinBuffer = '';
         updatePinDots();
       }
@@ -1630,7 +2520,9 @@
     }
 
     function updatePinDots() {
-      const dots = document.getElementById('pinDots').children;
+      const dotsContainer = document.getElementById('pinDots');
+      if (!dotsContainer) return;
+      const dots = dotsContainer.children;
       for (let i = 0; i < 4; i++) {
         dots[i].className = i < OSState.pinBuffer.length
           ? 'w-3 h-3 rounded-full bg-white'
@@ -1639,6 +2531,14 @@
     }
 
     function toggleSleepOrLock() {
+      // When dead at 0%, pressing side Power button flashes the red depleted battery icon
+      if (OSState.battery.isDead) {
+        if (!OSState.battery.isCharging) {
+          flashDeadBatteryIcon();
+        }
+        return;
+      }
+
       if (!OSState.isSleeping) {
         OSState.isSleeping = true;
         document.getElementById('sleepOverlay').classList.add('sleeping');
@@ -1649,6 +2549,7 @@
     }
 
     function wakeScreen() {
+      if (OSState.battery.isDead) return;
       OSState.isSleeping = false;
       document.getElementById('sleepOverlay').classList.remove('sleeping');
     }
@@ -1685,12 +2586,14 @@
       if (appId === 'gallery') renderGallery();
       if (appId === 'notes') renderNotesList();
       if (appId === 'tiktok') initTikTokApp();
+      if (appId === 'youtube') initYouTubeApp();
     }
 
     function closeActiveApp() {
       if (!OSState.activeApp) return;
       if (OSState.activeApp === 'camera') stopCameraSimulation();
       if (OSState.activeApp === 'tiktok') stopTikTokAudio();
+      if (OSState.activeApp === 'youtube') stopYouTubePlayback();
       document.getElementById(`app-${OSState.activeApp}`)?.classList.remove('open');
       OSState.activeApp = null;
     }
@@ -3434,6 +4337,816 @@
         `;
         box.appendChild(row);
       });
+    }
+
+    /* ==========================================================================
+       MINI-APP 10: YOUTUBE STREAMING & SHORTS PLATFORM
+       ========================================================================== */
+    const YT_CATEGORIES = ['All', 'Music', 'Tech', 'Science', 'Gaming', 'Coding', 'Lo-Fi'];
+
+    const YT_VIDEOS = [
+      {
+        id: 'yt-1',
+        title: 'AetherPhone 16 Pro Review: The Future of Glassmorphic Mobile OS!',
+        channel: 'MKBHD Spatial',
+        avatar: '📱',
+        avatarBg: 'from-red-600 to-neutral-900',
+        subs: '19.8M',
+        subscribed: true,
+        views: '3.4M views',
+        uploaded: '1 day ago',
+        duration: '14:28',
+        totalSecs: 868,
+        category: 'Tech',
+        theme: 'tech',
+        likes: 184000,
+        liked: false,
+        disliked: false,
+        saved: false,
+        freqs: [220, 277.18, 329.63, 440],
+        description: 'We spent two weeks testing AetherOS 2.6 on the new AetherPhone 16 Pro. From the 120Hz Dynamic Island physics to the built-in WebAudio synth engine, here is everything you need to know.',
+        comments: [
+          { user: '@tech_enthusiast', text: 'The crispness of that 120Hz spring animation is unmatched!', time: '5 hours ago', likes: 1420 },
+          { user: '@sarah_designs', text: 'Best mobile UI showcase on YouTube this year.', time: '9 hours ago', likes: 680 }
+        ]
+      },
+      {
+        id: 'yt-2',
+        title: 'Making a Dark Melodic Trap Beat From Scratch in 10 Minutes (FL Studio)',
+        channel: '808 Architect',
+        avatar: '🎹',
+        avatarBg: 'from-cyan-500 to-indigo-700',
+        subs: '1.42M',
+        subscribed: true,
+        views: '892K views',
+        uploaded: '3 days ago',
+        duration: '10:42',
+        totalSecs: 642,
+        category: 'Music',
+        theme: 'synth',
+        likes: 64200,
+        liked: true,
+        disliked: false,
+        saved: true,
+        freqs: [146.83, 174.61, 220.00, 261.63, 329.63],
+        description: 'Full breakdown of my midnight dark trap melody, layered analog synth pads, and sub-808 glide pattern. Turn on Unmute in the player to hear the live synth progression!',
+        comments: [
+          { user: '@prod_kairo', text: 'When that counter-melody came in at 04:15 I got chills 🔥', time: '1 day ago', likes: 930 },
+          { user: '@beatlab_uk', text: 'Cleanest mix tutorial on the platform.', time: '2 days ago', likes: 310 }
+        ]
+      },
+      {
+        id: 'yt-3',
+        title: 'Journey to the Edge of a Black Hole — 4K Space Simulation',
+        channel: 'Kurzgesagt Cosmos',
+        avatar: '🪐',
+        avatarBg: 'from-violet-600 to-indigo-950',
+        subs: '23.1M',
+        subscribed: false,
+        views: '8.7M views',
+        uploaded: '2 weeks ago',
+        duration: '18:05',
+        totalSecs: 1085,
+        category: 'Science',
+        theme: 'space',
+        likes: 512000,
+        liked: false,
+        disliked: false,
+        saved: false,
+        freqs: [130.81, 196.00, 246.94, 293.66],
+        description: 'What happens to time, light, and matter as you cross the event horizon of a supermassive black hole? Rendered in real-time relativistic physics.',
+        comments: [
+          { user: '@astro_nerd', text: 'Watching this at 2AM hits different every single time.', time: '4 days ago', likes: 4200 }
+        ]
+      },
+      {
+        id: 'yt-4',
+        title: 'Building a Complete Operating System Inside a Single HTML File',
+        channel: 'Fireship Code',
+        avatar: '⚡',
+        avatarBg: 'from-amber-500 to-orange-700',
+        subs: '3.65M',
+        subscribed: true,
+        views: '1.1M views',
+        uploaded: '5 days ago',
+        duration: '08:19',
+        totalSecs: 499,
+        category: 'Coding',
+        theme: 'coding',
+        likes: 92300,
+        liked: false,
+        disliked: false,
+        saved: true,
+        freqs: [261.63, 329.63, 392.00, 523.25],
+        description: 'Zero bundlers, zero external assets—just pure HTML, Tailwind CSS, and vanilla JavaScript running a full mobile launcher with 10 interactive apps.',
+        comments: [
+          { user: '@js_wizard', text: 'Single-file architecture is peak web engineering.', time: '2 days ago', likes: 1850 }
+        ]
+      },
+      {
+        id: 'yt-5',
+        title: 'Cyberpunk 2099 — Raytraced Night City Gameplay (4K 60FPS HDR)',
+        channel: 'Digital Foundry Play',
+        avatar: '🎮',
+        avatarBg: 'from-fuchsia-600 to-purple-900',
+        subs: '1.89M',
+        subscribed: false,
+        views: '640K views',
+        uploaded: '4 days ago',
+        duration: '22:14',
+        totalSecs: 1334,
+        category: 'Gaming',
+        theme: 'gaming',
+        likes: 41500,
+        liked: false,
+        disliked: false,
+        saved: false,
+        freqs: [196.00, 233.08, 293.66, 392.00],
+        description: 'Testing path-traced neon reflections across Rainy Shuto District at 4K 60FPS.',
+        comments: [
+          { user: '@rtx_gamer', text: 'Those wet asphalt reflections look indistinguishable from reality.', time: '1 day ago', likes: 512 }
+        ]
+      },
+      {
+        id: 'yt-6',
+        title: 'lofi hip hop radio 📚 beats to relax/study to [24/7 Live Stream]',
+        channel: 'Lofi Girl Aether',
+        avatar: '🎧',
+        avatarBg: 'from-emerald-500 to-teal-800',
+        subs: '14.5M',
+        subscribed: true,
+        views: '42K watching',
+        uploaded: 'LIVE',
+        duration: 'LIVE',
+        totalSecs: 3600,
+        category: 'Lo-Fi',
+        theme: 'lofi',
+        likes: 980000,
+        liked: true,
+        disliked: false,
+        saved: false,
+        freqs: [261.63, 329.63, 392.00, 493.88],
+        description: 'Warm Rhodes chords and gentle window rain for deep coding and study sessions.',
+        comments: [
+          { user: '@study_with_me', text: 'Good luck everyone grinding through exams tonight!', time: 'Just now', likes: 340 }
+        ]
+      },
+      {
+        id: 'yt-7',
+        title: 'Rick Astley - Never Gonna Give You Up (Official 4K Remaster)',
+        channel: 'Rick Astley',
+        avatar: '🕺',
+        avatarBg: 'from-rose-600 to-amber-500',
+        subs: '4.35M',
+        subscribed: false,
+        views: '1.6B views',
+        uploaded: '15 years ago',
+        duration: '03:33',
+        totalSecs: 213,
+        category: 'Music',
+        theme: 'classic',
+        likes: 18000000,
+        liked: false,
+        disliked: false,
+        saved: false,
+        freqs: [293.66, 329.63, 392.00, 329.63, 493.88, 440.00],
+        description: 'The official 4K remastered music video for "Never Gonna Give You Up" by Rick Astley. Never gonna let you down!',
+        comments: [
+          { user: '@internet_historian', text: 'Still the undisputed anthem of the internet.', time: '3 hours ago', likes: 9420 }
+        ]
+      }
+    ];
+
+    const YT_SHORTS = [
+      {
+        id: 'yts-1',
+        title: 'This Secret Gesture in AetherOS Changes Everything 🤯 #shorts #tech',
+        channel: '@MKBHDSpatial',
+        avatar: '📱',
+        likes: 245000,
+        liked: false,
+        disliked: false,
+        subscribed: true,
+        theme: 'tech',
+        comments: [
+          { user: '@alex_ui', text: 'Double tapping the home pill for multitasking is so clean!' }
+        ]
+      },
+      {
+        id: 'yts-2',
+        title: '10 Seconds to Make Any Melody Sound Cinematic 🎹✨ #shorts #music',
+        channel: '@808Architect',
+        avatar: '🎹',
+        likes: 118000,
+        liked: true,
+        disliked: false,
+        subscribed: true,
+        theme: 'synth',
+        comments: [
+          { user: '@synth_head', text: 'Adding that minor 9th note instantly fixed my track.' }
+        ]
+      },
+      {
+        id: 'yts-3',
+        title: 'How Big Is TON 618 Compared to Our Solar System? 🪐 #shorts #space',
+        channel: '@KurzgesagtCosmos',
+        avatar: '🪐',
+        likes: 530000,
+        liked: false,
+        disliked: false,
+        subscribed: false,
+        theme: 'space',
+        comments: [
+          { user: '@cosmic_drifter', text: 'My brain cannot comprehend that scale.' }
+        ]
+      }
+    ];
+
+    let ytCurrentTab = 'home';
+    let ytSelectedCategory = 'All';
+    let ytSearchQuery = '';
+    let ytSelectedSubChannel = 'All';
+    let ytActiveVideoId = null;
+    let ytIsPlaying = true;
+    let ytPlaybackSecs = 0;
+    let ytPlaybackSpeed = 1;
+    let ytSoundOn = false;
+    let ytFullscreen = false;
+    let ytAnimFrame = null;
+    let ytTimerInterval = null;
+    let ytSynthInterval = null;
+    let ytWatchHistory = ['yt-1', 'yt-2'];
+    let ytActiveShortId = null;
+
+    function initYouTubeApp() {
+      renderYouTubeCategories();
+      renderYouTubeHomeFeed();
+      renderYouTubeShorts();
+      renderYouTubeSubs();
+      renderYouTubeLibrary();
+    }
+
+    function stopYouTubePlayback() {
+      ytIsPlaying = false;
+      ytSoundOn = false;
+      cancelAnimationFrame(ytAnimFrame);
+      clearInterval(ytTimerInterval);
+      clearInterval(ytSynthInterval);
+      ytAnimFrame = null;
+    }
+
+    function makeThumbnailCanvasHTML(theme, duration, isLive = false) {
+      const styles = {
+        tech: { bg: 'from-slate-900 via-red-950 to-indigo-950', emoji: '📱✨', tag: 'ULTRA HDR' },
+        synth: { bg: 'from-indigo-950 via-cyan-900 to-slate-950', emoji: '🎹🔥', tag: '142 BPM' },
+        space: { bg: 'from-purple-950 via-indigo-950 to-black', emoji: '🪐🌌', tag: '4K SPACE' },
+        coding: { bg: 'from-amber-950 via-slate-900 to-neutral-950', emoji: '⚡💻', tag: 'JS / HTML' },
+        gaming: { bg: 'from-fuchsia-950 via-purple-900 to-slate-950', emoji: '🎮🌃', tag: 'RTX ON' },
+        lofi: { bg: 'from-teal-950 via-emerald-950 to-slate-950', emoji: '🎧🌧️', tag: 'CHILL' },
+        classic: { bg: 'from-rose-700 via-amber-600 to-indigo-950', emoji: '🕺🎤', tag: '4K REMASTER' }
+      };
+      const s = styles[theme] || styles.tech;
+      return `
+        <div class="relative w-full aspect-video bg-gradient-to-br ${s.bg} flex items-center justify-center overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.16),transparent_60%)]"></div>
+          <span class="text-4xl drop-shadow-xl">${s.emoji}</span>
+          <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/60 text-[9px] font-bold tracking-wider text-white/85">${s.tag}</span>
+          <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded ${isLive ? 'bg-[#FF0000]' : 'bg-black/80'} text-white text-[10px] font-bold">${duration}</span>
+        </div>
+      `;
+    }
+
+    function renderYouTubeCategories() {
+      const bar = document.getElementById('ytCategoryChips');
+      if (!bar) return;
+      bar.innerHTML = YT_CATEGORIES.map(cat => {
+        const active = cat === ytSelectedCategory;
+        return `<button onclick="selectYouTubeCategory('${cat}')" class="px-3 py-1 rounded-lg text-xs font-semibold shrink-0 transition ${active ? 'bg-white text-black' : 'bg-[var(--card-bg)] border border-[var(--border-glass)] hover:bg-white/15'}">${cat}</button>`;
+      }).join('');
+    }
+
+    function selectYouTubeCategory(cat) {
+      ytSelectedCategory = cat;
+      renderYouTubeCategories();
+      renderYouTubeHomeFeed();
+    }
+
+    function toggleYouTubeSearch(open) {
+      const logo = document.getElementById('ytBrandLogo');
+      const actions = document.getElementById('ytHeaderActions');
+      const box = document.getElementById('ytSearchBarBox');
+      const input = document.getElementById('ytSearchInput');
+      if (open) {
+        logo.classList.add('hidden');
+        actions.classList.add('hidden');
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        setTimeout(() => input.focus(), 60);
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+        logo.classList.remove('hidden');
+        actions.classList.remove('hidden');
+        ytSearchQuery = '';
+        input.value = '';
+        renderYouTubeHomeFeed();
+      }
+    }
+
+    function clearYouTubeSearch() {
+      document.getElementById('ytSearchInput').value = '';
+      ytSearchQuery = '';
+      renderYouTubeHomeFeed();
+    }
+
+    function handleYouTubeSearch() {
+      ytSearchQuery = document.getElementById('ytSearchInput').value.trim().toLowerCase();
+      if (ytCurrentTab !== 'home') switchYouTubeTab('home');
+      renderYouTubeHomeFeed();
+    }
+
+    function createYouTubeCardHTML(vid) {
+      return `
+        <article onclick="openYouTubeWatch('${vid.id}')" class="cursor-pointer group">
+          ${makeThumbnailCanvasHTML(vid.theme, vid.duration, vid.duration === 'LIVE')}
+          <div class="px-3.5 pt-2.5 flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr ${vid.avatarBg} text-white flex items-center justify-center text-base shrink-0 shadow">${vid.avatar}</div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-xs font-bold leading-snug line-clamp-2 group-hover:text-red-400 transition">${vid.title}</h3>
+              <div class="text-[11px] text-[var(--text-secondary)] mt-0.5 truncate">${vid.channel} • ${vid.views} • ${vid.uploaded}</div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderYouTubeHomeFeed() {
+      const list = document.getElementById('ytHomeFeedList');
+      if (!list) return;
+      const filtered = YT_VIDEOS.filter(v => {
+        const matchesCat = ytSelectedCategory === 'All' || v.category === ytSelectedCategory;
+        const matchesQuery = !ytSearchQuery || v.title.toLowerCase().includes(ytSearchQuery) || v.channel.toLowerCase().includes(ytSearchQuery) || v.category.toLowerCase().includes(ytSearchQuery);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="p-8 text-center text-xs text-[var(--text-secondary)]">No videos matched "${ytSearchQuery}".</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(createYouTubeCardHTML).join('');
+    }
+
+    /* Interactive Watch View & 16:9 Canvas Player */
+    function openYouTubeWatch(vidId) {
+      const vid = YT_VIDEOS.find(v => v.id === vidId);
+      if (!vid) return;
+      ytActiveVideoId = vidId;
+      ytPlaybackSecs = 0;
+      ytIsPlaying = true;
+      ytPlaybackSpeed = 1;
+      document.getElementById('ytSpeedBtn').textContent = '1x';
+
+      // Record watch history
+      ytWatchHistory = [vidId, ...ytWatchHistory.filter(id => id !== vidId)].slice(0, 10);
+      renderYouTubeLibrary();
+
+      const overlay = document.getElementById('ytWatchOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      syncYouTubeWatchUI();
+      startYouTubePlayerLoop();
+    }
+
+    function closeYouTubeWatch() {
+      stopYouTubePlayback();
+      ytFullscreen = false;
+      document.getElementById('ytPlayerContainer').classList.remove('yt-player-fullscreen');
+      const overlay = document.getElementById('ytWatchOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function syncYouTubeWatchUI() {
+      const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+      if (!vid) return;
+
+      document.getElementById('ytWatchTitle').textContent = vid.title;
+      document.getElementById('ytWatchMeta').textContent = `${vid.views} • ${vid.uploaded}`;
+      document.getElementById('ytWatchDescriptionBox').textContent = vid.description;
+      document.getElementById('ytWatchAvatar').textContent = vid.avatar;
+      document.getElementById('ytWatchAvatar').className = `w-9 h-9 rounded-full bg-gradient-to-tr ${vid.avatarBg} text-white font-bold flex items-center justify-center text-base shrink-0`;
+      document.getElementById('ytWatchChannel').textContent = vid.channel;
+      document.getElementById('ytWatchSubsCount').textContent = `${vid.subs} subscribers`;
+
+      const subBtn = document.getElementById('ytWatchSubBtn');
+      if (vid.subscribed) {
+        subBtn.textContent = 'Subscribed ✓';
+        subBtn.className = 'px-3.5 py-1.5 rounded-full bg-[var(--card-bg)] border border-[var(--border-glass)] text-xs font-bold shrink-0 transition';
+      } else {
+        subBtn.textContent = 'Subscribe';
+        subBtn.className = 'px-3.5 py-1.5 rounded-full bg-[#FF0000] text-white text-xs font-bold shrink-0 transition';
+      }
+
+      document.getElementById('ytWatchLikeCount').textContent = formatCompactCount(vid.likes);
+      document.getElementById('ytWatchLikeBtn').classList.toggle('text-red-500', vid.liked);
+      document.getElementById('ytWatchDislikeBtn').classList.toggle('text-sky-400', vid.disliked);
+      document.getElementById('ytWatchSaveText').textContent = vid.saved ? 'Saved ✓' : 'Save';
+      document.getElementById('ytWatchSaveBtn').classList.toggle('text-amber-400', vid.saved);
+
+      // Render Comments
+      document.getElementById('ytWatchCommentCount').textContent = vid.comments.length + 120;
+      const cList = document.getElementById('ytWatchCommentsList');
+      cList.innerHTML = vid.comments.map(c => `
+        <div class="flex items-start gap-2 text-xs">
+          <div class="w-6 h-6 rounded-full bg-red-500/20 text-red-400 font-bold text-[10px] flex items-center justify-center shrink-0">${c.user[1].toUpperCase()}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] text-[var(--text-secondary)] font-semibold">${c.user} • ${c.time}</div>
+            <div class="text-[11px] leading-snug mt-0.5">${c.text}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Render Up Next Queue
+      const upNext = document.getElementById('ytUpNextList');
+      upNext.innerHTML = YT_VIDEOS.filter(v => v.id !== vid.id).slice(0, 4).map(v => `
+        <div onclick="openYouTubeWatch('${v.id}')" class="flex gap-2.5 cursor-pointer group">
+          <div class="w-32 shrink-0 rounded-xl overflow-hidden">${makeThumbnailCanvasHTML(v.theme, v.duration, v.duration === 'LIVE')}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-bold line-clamp-2 group-hover:text-red-400">${v.title}</div>
+            <div class="text-[10px] text-[var(--text-secondary)] mt-0.5">${v.channel}</div>
+            <div class="text-[10px] text-[var(--text-secondary)]">${v.views}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function startYouTubePlayerLoop() {
+      cancelAnimationFrame(ytAnimFrame);
+      clearInterval(ytTimerInterval);
+
+      const canvas = document.getElementById('ytPlayerCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = 480;
+      canvas.height = 270;
+      let phase = 0;
+
+      function drawVideoFrame() {
+        const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+        if (!vid) return;
+        if (ytIsPlaying) phase += 0.04 * ytPlaybackSpeed;
+
+        // Background Gradient by Theme
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        if (vid.theme === 'classic') {
+          grad.addColorStop(0, '#be123c'); grad.addColorStop(0.5, '#d97706'); grad.addColorStop(1, '#1e1b4b');
+        } else if (vid.theme === 'synth') {
+          grad.addColorStop(0, '#090d16'); grad.addColorStop(0.5, '#1e1b4b'); grad.addColorStop(1, '#0e7490');
+        } else if (vid.theme === 'space') {
+          grad.addColorStop(0, '#020617'); grad.addColorStop(0.6, '#3b0764'); grad.addColorStop(1, '#090d16');
+        } else {
+          grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.5, '#7f1d1d'); grad.addColorStop(1, '#1e1b4b');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Animated Audio/Visual Equalizer Bars
+        const barCount = 24;
+        const barWidth = (canvas.width - 80) / barCount;
+        for (let i = 0; i < barCount; i++) {
+          const amp = ytIsPlaying ? (Math.sin(phase * 2 + i * 0.55) * 0.5 + 0.5) * 75 + 14 : 12;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.35)' : 'rgba(244, 63, 94, 0.55)';
+          ctx.fillRect(40 + i * barWidth, canvas.height - 45 - amp, barWidth - 4, amp);
+        }
+
+        // Center Floating Emblem
+        ctx.font = '48px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(vid.avatar, canvas.width / 2, canvas.height / 2 + Math.sin(phase) * 6);
+
+        ytAnimFrame = requestAnimationFrame(drawVideoFrame);
+      }
+      drawVideoFrame();
+
+      ytTimerInterval = setInterval(() => {
+        const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+        if (!vid || !ytIsPlaying) return;
+        ytPlaybackSecs = Math.min(vid.totalSecs, ytPlaybackSecs + ytPlaybackSpeed);
+        updateYouTubeTimestampUI();
+      }, 1000);
+      updateYouTubeTimestampUI();
+    }
+
+    function updateYouTubeTimestampUI() {
+      const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+      if (!vid) return;
+      const cur = Math.floor(ytPlaybackSecs);
+      document.getElementById('ytPlayerTimeLabel').textContent = `${formatSecs(cur)} / ${vid.duration === 'LIVE' ? 'LIVE' : formatSecs(vid.totalSecs)}`;
+      document.getElementById('ytPlayerScrubber').value = (cur / vid.totalSecs) * 100;
+    }
+
+    function toggleYouTubePlay() {
+      ytIsPlaying = !ytIsPlaying;
+      document.getElementById('ytCenterPlayBtn').textContent = ytIsPlaying ? '⏸' : '▶';
+    }
+
+    function skipYouTubeTime(delta) {
+      const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+      if (!vid) return;
+      ytPlaybackSecs = Math.max(0, Math.min(vid.totalSecs, ytPlaybackSecs + delta));
+      updateYouTubeTimestampUI();
+    }
+
+    function seekYouTubeVideo(pct) {
+      const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+      if (!vid) return;
+      ytPlaybackSecs = Math.floor((pct / 100) * vid.totalSecs);
+      updateYouTubeTimestampUI();
+    }
+
+    function cycleYouTubeSpeed() {
+      const speeds = [1, 1.25, 1.5, 2];
+      ytPlaybackSpeed = speeds[(speeds.indexOf(ytPlaybackSpeed) + 1) % speeds.length];
+      document.getElementById('ytSpeedBtn').textContent = `${ytPlaybackSpeed}x`;
+    }
+
+    function toggleYouTubeFullscreen() {
+      ytFullscreen = !ytFullscreen;
+      document.getElementById('ytPlayerContainer').classList.toggle('yt-player-fullscreen', ytFullscreen);
+    }
+
+    function toggleYouTubeSound() {
+      ytSoundOn = !ytSoundOn;
+      document.getElementById('ytMuteIcon').textContent = ytSoundOn ? '🔊' : '🔇';
+      document.getElementById('ytMuteText').textContent = ytSoundOn ? 'Sound On' : 'Unmute';
+      clearInterval(ytSynthInterval);
+      if (ytSoundOn) {
+        initWebAudio();
+        ytSynthInterval = setInterval(() => {
+          const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+          if (!vid || !ytIsPlaying || !ytSoundOn || !audioCtx) return;
+          const freq = vid.freqs[Math.floor(Math.random() * vid.freqs.length)];
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.24, audioCtx.currentTime + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.42);
+          osc.connect(g);
+          g.connect(masterGainNode);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.45);
+        }, 460);
+      }
+    }
+
+    function toggleYouTubeDescription() {
+      const box = document.getElementById('ytWatchDescriptionBox');
+      const lbl = document.getElementById('ytDescToggleText');
+      const hidden = box.classList.toggle('hidden');
+      lbl.textContent = hidden ? '...more' : 'Show less';
+    }
+
+    function toggleYouTubeSubscribe() {
+      const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+      if (!vid) return;
+      vid.subscribed = !vid.subscribed;
+      syncYouTubeWatchUI();
+      renderYouTubeSubs();
+      showToast(vid.subscribed ? `Subscribed to ${vid.channel}` : `Unsubscribed from ${vid.channel}`, 'bg-red-500');
+    }
+
+    function toggleYouTubeLike() {
+      const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+      if (!vid) return;
+      vid.liked = !vid.liked;
+      vid.likes += vid.liked ? 1 : -1;
+      if (vid.liked) vid.disliked = false;
+      syncYouTubeWatchUI();
+      renderYouTubeLibrary();
+    }
+
+    function toggleYouTubeDislike() {
+      const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+      if (!vid) return;
+      vid.disliked = !vid.disliked;
+      if (vid.disliked && vid.liked) {
+        vid.liked = false;
+        vid.likes--;
+      }
+      syncYouTubeWatchUI();
+      renderYouTubeLibrary();
+    }
+
+    function toggleYouTubeWatchLater() {
+      const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+      if (!vid) return;
+      vid.saved = !vid.saved;
+      syncYouTubeWatchUI();
+      renderYouTubeLibrary();
+      showToast(vid.saved ? 'Saved to Watch Later' : 'Removed from Watch Later', 'bg-amber-400');
+    }
+
+    function shareYouTubeVideo() {
+      const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+      if (!vid) return;
+      showToast(`Copied link: youtu.be/${vid.id}`, 'bg-red-500');
+    }
+
+    function postYouTubeComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('ytWatchCommentInput');
+      const text = input.value.trim();
+      const vid = YT_VIDEOS.find(v => v.id === ytActiveVideoId);
+      if (!text || !vid) return;
+      vid.comments.unshift({ user: '@aether_creator', text, time: 'Just now', likes: 1 });
+      input.value = '';
+      syncYouTubeWatchUI();
+    }
+
+    /* YouTube Bottom Tabs: Home, Shorts, Subscriptions, Library */
+    function switchYouTubeTab(tab) {
+      ytCurrentTab = tab;
+      ['home', 'shorts', 'subs', 'library'].forEach(t => {
+        const view = document.getElementById(`ytView-${t}`);
+        const nav = document.getElementById(`ytNav-${t}`);
+        if (view) {
+          view.classList.toggle('hidden', t !== tab);
+          view.classList.toggle('flex', t === tab);
+        }
+        if (nav) {
+          nav.classList.toggle('text-[#FF0000]', t === tab);
+          nav.classList.toggle('text-[var(--text-secondary)]', t !== tab);
+        }
+      });
+      if (tab === 'subs') renderYouTubeSubs();
+      if (tab === 'library') renderYouTubeLibrary();
+    }
+
+    function renderYouTubeShorts() {
+      const container = document.getElementById('ytShortsContainer');
+      if (!container) return;
+      container.innerHTML = YT_SHORTS.map(s => `
+        <div class="yt-short-slide">
+          ${getVisualStageHTML({ theme: s.theme })}
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30 pointer-events-none"></div>
+          <div class="absolute top-3 left-4 text-sm font-extrabold tracking-tight drop-shadow">Shorts</div>
+
+          <!-- Right Action Column -->
+          <div class="absolute right-3 bottom-6 z-20 flex flex-col items-center gap-4">
+            <button onclick="toggleYtShortLike('${s.id}')" class="flex flex-col items-center gap-0.5">
+              <div class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center text-lg ${s.liked ? 'text-red-500' : 'text-white'}">👍</div>
+              <span class="text-[10px] font-bold">${formatCompactCount(s.likes)}</span>
+            </button>
+            <button onclick="toggleYtShortDislike('${s.id}')" class="flex flex-col items-center gap-0.5">
+              <div class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center text-lg ${s.disliked ? 'text-sky-400' : 'text-white'}">👎</div>
+              <span class="text-[10px] font-bold">Dislike</span>
+            </button>
+            <button onclick="openYtShortComments('${s.id}')" class="flex flex-col items-center gap-0.5">
+              <div class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center text-lg">💬</div>
+              <span class="text-[10px] font-bold">${s.comments.length + 84}</span>
+            </button>
+            <button onclick="showToast('Shared Short!', 'bg-red-500')" class="flex flex-col items-center gap-0.5">
+              <div class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center text-lg">↗</div>
+              <span class="text-[10px] font-bold">Share</span>
+            </button>
+          </div>
+
+          <!-- Bottom Creator Info -->
+          <div class="absolute left-3.5 right-16 bottom-5 z-20 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center text-sm font-bold">${s.avatar}</span>
+              <span class="text-xs font-bold">${s.channel}</span>
+              <button onclick="toggleYtShortSub('${s.id}')" class="px-2.5 py-1 rounded-full ${s.subscribed ? 'bg-white/20 text-white' : 'bg-[#FF0000] text-white'} text-[10px] font-bold">
+                ${s.subscribed ? 'Subscribed' : 'Subscribe'}
+              </button>
+            </div>
+            <p class="text-xs leading-snug text-white/95">${s.title}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleYtShortLike(id) {
+      const s = YT_SHORTS.find(item => item.id === id);
+      if (!s) return;
+      s.liked = !s.liked;
+      s.likes += s.liked ? 1 : -1;
+      if (s.liked) s.disliked = false;
+      renderYouTubeShorts();
+    }
+
+    function toggleYtShortDislike(id) {
+      const s = YT_SHORTS.find(item => item.id === id);
+      if (!s) return;
+      s.disliked = !s.disliked;
+      if (s.disliked && s.liked) { s.liked = false; s.likes--; }
+      renderYouTubeShorts();
+    }
+
+    function toggleYtShortSub(id) {
+      const s = YT_SHORTS.find(item => item.id === id);
+      if (!s) return;
+      s.subscribed = !s.subscribed;
+      renderYouTubeShorts();
+    }
+
+    function openYtShortComments(id) {
+      ytActiveShortId = id;
+      const s = YT_SHORTS.find(item => item.id === id);
+      if (!s) return;
+      document.getElementById('ytShortCommentsTitle').textContent = `Comments (${s.comments.length + 84})`;
+      document.getElementById('ytShortCommentsList').innerHTML = s.comments.map(c => `
+        <div class="text-xs space-y-0.5">
+          <div class="text-[10px] font-bold text-white/60">${c.user}</div>
+          <div>${c.text}</div>
+        </div>
+      `).join('');
+      const drawer = document.getElementById('ytShortCommentsDrawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+    }
+
+    function closeYtShortComments() {
+      const drawer = document.getElementById('ytShortCommentsDrawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+
+    function postYtShortComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('ytShortCommentInput');
+      const text = input.value.trim();
+      const s = YT_SHORTS.find(item => item.id === ytActiveShortId);
+      if (!text || !s) return;
+      s.comments.unshift({ user: '@aether_creator', text });
+      input.value = '';
+      openYtShortComments(ytActiveShortId);
+      renderYouTubeShorts();
+    }
+
+    function renderYouTubeSubs() {
+      const bar = document.getElementById('ytSubsChannelBar');
+      const list = document.getElementById('ytSubsFeedList');
+      if (!bar || !list) return;
+
+      const subbedVideos = YT_VIDEOS.filter(v => v.subscribed);
+      const channels = ['All', ...new Set(subbedVideos.map(v => v.channel))];
+
+      bar.innerHTML = channels.map(ch => {
+        const vid = subbedVideos.find(v => v.channel === ch);
+        const active = ytSelectedSubChannel === ch;
+        return `
+          <button onclick="filterYtSubChannel('${ch}')" class="flex flex-col items-center gap-1 shrink-0">
+            <div class="w-11 h-11 rounded-full ${active ? 'ring-2 ring-[#FF0000]' : ''} bg-gradient-to-tr ${vid ? vid.avatarBg : 'from-red-600 to-rose-700'} text-white flex items-center justify-center text-base font-bold">
+              ${vid ? vid.avatar : 'ALL'}
+            </div>
+            <span class="text-[10px] max-w-[60px] truncate ${active ? 'font-bold text-red-400' : 'text-[var(--text-secondary)]'}">${ch}</span>
+          </button>
+        `;
+      }).join('');
+
+      const displayed = ytSelectedSubChannel === 'All'
+        ? subbedVideos
+        : subbedVideos.filter(v => v.channel === ytSelectedSubChannel);
+
+      list.innerHTML = displayed.length
+        ? displayed.map(createYouTubeCardHTML).join('')
+        : `<div class="p-8 text-center text-xs text-[var(--text-secondary)]">Subscribe to channels to see their latest videos here.</div>`;
+    }
+
+    function filterYtSubChannel(ch) {
+      ytSelectedSubChannel = ch;
+      renderYouTubeSubs();
+    }
+
+    function renderYouTubeLibrary() {
+      const historyRow = document.getElementById('ytHistoryRow');
+      const watchLaterList = document.getElementById('ytWatchLaterList');
+      const likedList = document.getElementById('ytLikedList');
+      if (!historyRow) return;
+
+      const histVids = ytWatchHistory.map(id => YT_VIDEOS.find(v => v.id === id)).filter(Boolean);
+      document.getElementById('ytHistoryCount').textContent = `${histVids.length} watched`;
+      historyRow.innerHTML = histVids.map(v => `
+        <div onclick="openYouTubeWatch('${v.id}')" class="w-32 shrink-0 cursor-pointer">
+          <div class="rounded-xl overflow-hidden">${makeThumbnailCanvasHTML(v.theme, v.duration, false)}</div>
+          <div class="text-[11px] font-bold truncate mt-1">${v.title}</div>
+        </div>
+      `).join('');
+
+      const savedVids = YT_VIDEOS.filter(v => v.saved);
+      document.getElementById('ytWatchLaterCount').textContent = `${savedVids.length} videos`;
+      watchLaterList.innerHTML = savedVids.length
+        ? savedVids.map(v => `<div onclick="openYouTubeWatch('${v.id}')" class="text-xs font-medium truncate cursor-pointer hover:text-red-400">▶ ${v.title}</div>`).join('')
+        : `<div class="text-[11px] text-[var(--text-secondary)]">Tap "Save" on any video to add it here.</div>`;
+
+      const likedVids = YT_VIDEOS.filter(v => v.liked);
+      document.getElementById('ytLikedCount').textContent = `${likedVids.length} videos`;
+      likedList.innerHTML = likedVids.length
+        ? likedVids.map(v => `<div onclick="openYouTubeWatch('${v.id}')" class="text-xs font-medium truncate cursor-pointer hover:text-red-400">👍 ${v.title}</div>`).join('')
+        : `<div class="text-[11px] text-[var(--text-secondary)]">Videos you like will appear here.</div>`;
     }
   </script>
 </body>
