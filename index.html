@@ -501,6 +501,79 @@
       animation: shutterFlash 0.35s ease-out forwards;
     }
 
+    /* TikTok App Styles & Keyframes */
+    .tiktok-feed {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      height: 100%;
+      width: 100%;
+    }
+    .tiktok-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    @keyframes vinylSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .vinyl-spin {
+      animation: vinylSpin 5s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused !important;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .tiktok-marquee {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marqueeScroll 9s linear infinite;
+    }
+    @keyframes heartPop {
+      0% { transform: translate(-50%, -50%) scale(0.2) rotate(-15deg); opacity: 0; }
+      35% { transform: translate(-50%, -50%) scale(1.25) rotate(8deg); opacity: 1; }
+      70% { transform: translate(-50%, -65%) scale(1) rotate(-4deg); opacity: 1; }
+      100% { transform: translate(-50%, -110%) scale(1.15) rotate(0deg); opacity: 0; }
+    }
+    .floating-heart {
+      position: absolute;
+      pointer-events: none;
+      z-index: 35;
+      animation: heartPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes stagePulse {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: hue-rotate(0deg); }
+      50% { transform: scale(1.08) rotate(3deg); filter: hue-rotate(45deg); }
+    }
+    .anim-stage {
+      animation: stagePulse 3s ease-in-out infinite;
+    }
+    @keyframes synthBarBounce {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    @keyframes roadMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 120px; }
+    }
+    @keyframes rainFall {
+      0% { transform: translateY(-20px); opacity: 0; }
+      50% { opacity: 0.7; }
+      100% { transform: translateY(420px); opacity: 0; }
+    }
+    @keyframes illusionSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
     /* Toast Notification */
     .os-toast {
       position: absolute;
@@ -786,6 +859,20 @@
             </div>
             <span class="text-[11px] font-medium text-white drop-shadow">Gallery</span>
           </button>
+
+          <!-- TikTok -->
+          <button onclick="openApp('tiktok')" class="app-icon-btn relative flex flex-col items-center gap-1.5">
+            <span class="absolute -top-1 right-1.5 z-10 min-w-[20px] h-5 px-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow-md">LIVE</span>
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-neutral-950 border border-white/25 shadow-lg flex items-center justify-center relative overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500/20 via-transparent to-rose-500/20"></div>
+              <svg class="w-8 h-8 relative z-10" viewBox="0 0 24 24" fill="none">
+                <path d="M16.5 3h-3v11.2a2.8 2.8 0 1 1-2-2.68V8.4a5.8 5.8 0 1 0 5 5.75V8.6a7.3 7.3 0 0 0 4.2 1.32V6.9A4.2 4.2 0 0 1 16.5 3z" fill="#25F4EE" transform="translate(-1.1, -0.8)"/>
+                <path d="M16.5 3h-3v11.2a2.8 2.8 0 1 1-2-2.68V8.4a5.8 5.8 0 1 0 5 5.75V8.6a7.3 7.3 0 0 0 4.2 1.32V6.9A4.2 4.2 0 0 1 16.5 3z" fill="#FE2C55" transform="translate(1.1, 0.8)"/>
+                <path d="M16.5 3h-3v11.2a2.8 2.8 0 1 1-2-2.68V8.4a5.8 5.8 0 1 0 5 5.75V8.6a7.3 7.3 0 0 0 4.2 1.32V6.9A4.2 4.2 0 0 1 16.5 3z" fill="#FFFFFF"/>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">TikTok</span>
+          </button>
         </div>
 
         <!-- Spotlight Search Pill -->
@@ -801,8 +888,12 @@
           <button onclick="openApp('messages')" class="app-icon-btn w-12 h-12 p-2.5 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-md flex items-center justify-center">
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
           </button>
-          <button onclick="openApp('browser')" class="app-icon-btn w-12 h-12 p-2.5 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-md flex items-center justify-center">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <button onclick="openApp('tiktok')" class="app-icon-btn w-12 h-12 p-2.5 rounded-2xl bg-neutral-950 border border-white/20 text-white shadow-md flex items-center justify-center" title="TikTok">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <path d="M16.5 3h-3v11.2a2.8 2.8 0 1 1-2-2.68V8.4a5.8 5.8 0 1 0 5 5.75V8.6a7.3 7.3 0 0 0 4.2 1.32V6.9A4.2 4.2 0 0 1 16.5 3z" fill="#25F4EE" transform="translate(-1, -0.7)"/>
+              <path d="M16.5 3h-3v11.2a2.8 2.8 0 1 1-2-2.68V8.4a5.8 5.8 0 1 0 5 5.75V8.6a7.3 7.3 0 0 0 4.2 1.32V6.9A4.2 4.2 0 0 1 16.5 3z" fill="#FE2C55" transform="translate(1, 0.7)"/>
+              <path d="M16.5 3h-3v11.2a2.8 2.8 0 1 1-2-2.68V8.4a5.8 5.8 0 1 0 5 5.75V8.6a7.3 7.3 0 0 0 4.2 1.32V6.9A4.2 4.2 0 0 1 16.5 3z" fill="#FFFFFF"/>
+            </svg>
           </button>
           <button onclick="openApp('music')" class="app-icon-btn w-12 h-12 p-2.5 rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 text-white shadow-md flex items-center justify-center">
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
@@ -1120,6 +1211,194 @@
         </div>
       </div>
 
+      <!-- 9. TIKTOK APP -->
+      <div id="app-tiktok" class="app-window bg-black text-white !pt-11 !pb-6">
+        <!-- HOME / FEED VIEW -->
+        <div id="ttView-home" class="relative flex-1 flex flex-col overflow-hidden">
+          <!-- Top Navigation Overlay -->
+          <div class="absolute top-1 inset-x-0 z-30 px-4 py-2 flex items-center justify-between bg-gradient-to-b from-black/65 to-transparent">
+            <button onclick="toggleTikTokAudio()" id="ttAudioPill" class="px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-[10px] font-semibold flex items-center gap-1 border border-white/15">
+              <span id="ttAudioIcon">🔇</span>
+              <span id="ttAudioLabel">Sound Off</span>
+            </button>
+
+            <div class="flex items-center gap-4 text-xs font-bold">
+              <button onclick="switchTikTokFeedTab('following')" id="ttTabFollowing" class="text-white/60 hover:text-white transition pb-1">Following</button>
+              <button onclick="switchTikTokFeedTab('foryou')" id="ttTabForYou" class="text-white border-b-2 border-white pb-1 transition">For You</button>
+            </div>
+
+            <button onclick="openTikTokSearch()" class="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center hover:bg-white/20 transition" title="Search TikTok">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+          </div>
+
+          <!-- Vertical Scroll-Snap Video Container -->
+          <div id="tiktokFeedContainer" class="tiktok-feed no-scrollbar" onscroll="handleTikTokScroll()"></div>
+        </div>
+
+        <!-- FRIENDS VIEW -->
+        <div id="ttView-friends" class="hidden flex-1 flex-col overflow-y-auto p-4 space-y-3 no-scrollbar">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">Friends & Creators</h2>
+            <span class="text-[11px] text-cyan-400 font-semibold">Suggested</span>
+          </div>
+          <div id="ttFriendsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- INBOX VIEW -->
+        <div id="ttView-inbox" class="hidden flex-1 flex-col overflow-y-auto p-4 space-y-3 no-scrollbar">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">Inbox</h2>
+            <span class="px-2 py-0.5 rounded-full bg-rose-500 text-[10px] font-bold">New Activity</span>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-2xl bg-white/10 border border-white/10 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-600 flex items-center justify-center font-bold">🎹</div>
+              <div class="flex-1">
+                <div class="font-bold">@808architect <span class="font-normal text-white/70">liked your comment</span></div>
+                <div class="text-[10px] text-white/50 mt-0.5">"That sub bass drop is filthy 🔥" • 4m ago</div>
+              </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/10 border border-white/10 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center font-bold">🎤</div>
+              <div class="flex-1">
+                <div class="font-bold">@rickastley_4k <span class="font-normal text-white/70">started following you</span></div>
+                <div class="text-[10px] text-white/50 mt-0.5">Never gonna let you down • 18m ago</div>
+              </div>
+              <button onclick="showToast('Followed back @rickastley_4k', 'bg-rose-500')" class="px-3 py-1 rounded-lg bg-rose-500 font-semibold text-[11px]">Follow</button>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/10 border border-white/10 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center font-bold">✨</div>
+              <div class="flex-1">
+                <div class="font-bold">@aether.ui <span class="font-normal text-white/70">mentioned you in a thread</span></div>
+                <div class="text-[10px] text-white/50 mt-0.5">AetherOS 2.6 glassmorphism showcase • 1h ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROFILE VIEW -->
+        <div id="ttView-profile" class="hidden flex-1 flex-col overflow-y-auto p-4 no-scrollbar">
+          <div class="flex flex-col items-center text-center pt-2 pb-4 border-b border-white/15">
+            <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-cyan-400 via-indigo-500 to-rose-500 p-0.5 mb-2">
+              <div class="w-full h-full rounded-full bg-neutral-900 flex items-center justify-center text-2xl font-extrabold">Æ</div>
+            </div>
+            <div class="font-bold text-sm">@aether_creator</div>
+            <div class="text-[11px] text-white/60 mt-0.5">Building the future on AetherOS 🚀</div>
+            <div class="flex gap-6 mt-3 text-center">
+              <div><div id="ttFollowingCount" class="font-bold text-sm">142</div><div class="text-[10px] text-white/60">Following</div></div>
+              <div><div class="font-bold text-sm">28.4K</div><div class="text-[10px] text-white/60">Followers</div></div>
+              <div><div id="ttTotalLikesCount" class="font-bold text-sm">194K</div><div class="text-[10px] text-white/60">Likes</div></div>
+            </div>
+          </div>
+          <div class="flex justify-around py-2.5 border-b border-white/15 text-xs font-bold">
+            <button onclick="switchProfileSubTab('posts')" id="ttProfPostsBtn" class="text-white border-b-2 border-white pb-1">Videos</button>
+            <button onclick="switchProfileSubTab('liked')" id="ttProfLikedBtn" class="text-white/50 pb-1">Liked</button>
+          </div>
+          <div id="ttProfileGrid" class="grid grid-cols-3 gap-1.5 pt-2"></div>
+        </div>
+
+        <!-- BOTTOM TIKTOK NAVIGATION BAR -->
+        <nav class="h-13 bg-black border-t border-white/15 px-3 py-1.5 flex items-center justify-around shrink-0 z-30">
+          <button onclick="switchTikTokTab('home')" id="ttNav-home" class="flex flex-col items-center gap-0.5 text-white">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span class="text-[9px] font-semibold">Home</span>
+          </button>
+          <button onclick="switchTikTokTab('friends')" id="ttNav-friends" class="flex flex-col items-center gap-0.5 text-white/55 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="text-[9px] font-semibold">Friends</span>
+          </button>
+
+          <!-- Iconic Cyan + Magenta Create Button -->
+          <button onclick="openCreateTikTokModal()" class="relative w-11 h-7 flex items-center justify-center hover:scale-105 active:scale-95 transition" title="Create Post">
+            <span class="absolute left-0 w-9 h-7 rounded-lg bg-[#25F4EE]"></span>
+            <span class="absolute right-0 w-9 h-7 rounded-lg bg-[#FE2C55]"></span>
+            <span class="relative z-10 w-9 h-7 rounded-lg bg-white text-black font-extrabold text-lg flex items-center justify-center">+</span>
+          </button>
+
+          <button onclick="switchTikTokTab('inbox')" id="ttNav-inbox" class="relative flex flex-col items-center gap-0.5 text-white/55 hover:text-white">
+            <span class="absolute -top-0.5 right-0 w-2 h-2 rounded-full bg-rose-500"></span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="text-[9px] font-semibold">Inbox</span>
+          </button>
+          <button onclick="switchTikTokTab('profile')" id="ttNav-profile" class="flex flex-col items-center gap-0.5 text-white/55 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="text-[9px] font-semibold">Profile</span>
+          </button>
+        </nav>
+
+        <!-- SLIDE-UP COMMENTS DRAWER (Strictly Inside Phone) -->
+        <div id="ttCommentsDrawer" class="hidden absolute inset-0 z-40 flex-col justify-end bg-black/55 backdrop-blur-[2px]">
+          <div class="flex-1" onclick="closeTikTokComments()"></div>
+          <div class="h-[68%] bg-neutral-900 border-t border-white/15 rounded-t-3xl flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span id="ttCommentsHeaderCount" class="text-xs font-bold">1,420 comments</span>
+                <button onclick="sortTikTokComments('top')" id="ttSortTop" class="px-2 py-0.5 rounded-full bg-white text-black text-[10px] font-bold">Top</button>
+                <button onclick="sortTikTokComments('new')" id="ttSortNew" class="px-2 py-0.5 rounded-full bg-white/10 text-white/70 text-[10px] font-bold">New</button>
+              </div>
+              <button onclick="closeTikTokComments()" class="w-6 h-6 rounded-full bg-white/10 text-xs flex items-center justify-center">✕</button>
+            </div>
+
+            <!-- Interactive Comment Poll + Comments List -->
+            <div id="ttCommentsList" class="flex-1 overflow-y-auto p-3.5 space-y-3 no-scrollbar"></div>
+
+            <!-- Add Comment Form -->
+            <form onsubmit="postTikTokComment(event)" class="p-3 border-t border-white/10 bg-neutral-950 flex items-center gap-2">
+              <input id="ttCommentInput" type="text" placeholder="Add a comment..." class="flex-1 px-3.5 py-2 rounded-full bg-white/10 text-xs text-white placeholder-white/50 focus:outline-none focus:ring-1 focus:ring-rose-500" />
+              <button type="submit" class="px-3.5 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-xs font-bold text-white">Post</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- CREATE POST MODAL -->
+        <div id="ttCreateModal" class="hidden absolute inset-0 z-40 bg-neutral-950/95 backdrop-blur-xl flex flex-col justify-between p-5 pt-6">
+          <div class="flex items-center justify-between">
+            <button onclick="closeCreateTikTokModal()" class="text-xs text-white/70 hover:text-white">Cancel</button>
+            <span class="text-xs font-bold tracking-wide">New TikTok Post</span>
+            <button onclick="publishTikTokPost()" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-rose-500 text-white text-xs font-bold shadow">Publish</button>
+          </div>
+
+          <div class="space-y-4 my-auto">
+            <div>
+              <label class="text-[11px] text-white/60 uppercase font-bold block mb-1.5">Caption & Hashtags</label>
+              <textarea id="ttNewCaption" rows="3" placeholder="Describe your vibe... #aetheros #fyp #viral" class="w-full p-3 rounded-2xl bg-white/10 border border-white/15 text-xs text-white focus:outline-none"></textarea>
+            </div>
+            <div>
+              <label class="text-[11px] text-white/60 uppercase font-bold block mb-1.5">Audio Track Title</label>
+              <input id="ttNewAudio" type="text" value="Original Sound - @aether_creator" class="w-full px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/15 text-xs text-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] text-white/60 uppercase font-bold block mb-1.5">Visual Canvas Theme</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectNewPostTheme('stage', this)" class="tt-theme-opt p-2.5 rounded-xl bg-gradient-to-br from-rose-600 to-amber-500 text-[11px] font-bold border-2 border-white">🕺 Retro Stage</button>
+                <button type="button" onclick="selectNewPostTheme('synth', this)" class="tt-theme-opt p-2.5 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-[11px] font-bold border-2 border-transparent">🎹 FL Beat</button>
+                <button type="button" onclick="selectNewPostTheme('illusion', this)" class="tt-theme-opt p-2.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-purple-900 text-[11px] font-bold border-2 border-transparent">🌀 Hypno Loop</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-center text-white/50">Publishes immediately to the top of your For You feed</div>
+        </div>
+
+        <!-- SEARCH OVERLAY -->
+        <div id="ttSearchOverlay" class="hidden absolute inset-0 z-40 bg-neutral-950/95 backdrop-blur-xl flex flex-col p-4 pt-4">
+          <div class="flex items-center gap-2 mb-4">
+            <input id="ttSearchInput" type="text" oninput="filterTikTokSearch()" placeholder="Search hashtags, sounds, creators..." class="flex-1 px-3.5 py-2 rounded-full bg-white/10 border border-white/15 text-xs text-white focus:outline-none" />
+            <button onclick="closeTikTokSearch()" class="text-xs font-bold text-rose-400">Close</button>
+          </div>
+          <div class="text-[11px] font-bold text-white/60 uppercase mb-2">Trending Hashtags</div>
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <button onclick="jumpToTikTokTag('#fyp')" class="px-2.5 py-1 rounded-full bg-white/10 text-xs hover:bg-rose-500/30">#fyp</button>
+            <button onclick="jumpToTikTokTag('#flstudio')" class="px-2.5 py-1 rounded-full bg-white/10 text-xs hover:bg-cyan-500/30">#flstudio</button>
+            <button onclick="jumpToTikTokTag('#rickroll')" class="px-2.5 py-1 rounded-full bg-white/10 text-xs hover:bg-amber-500/30">#rickroll</button>
+            <button onclick="jumpToTikTokTag('#aetheros')" class="px-2.5 py-1 rounded-full bg-white/10 text-xs hover:bg-indigo-500/30">#aetheros</button>
+            <button onclick="jumpToTikTokTag('#study')" class="px-2.5 py-1 rounded-full bg-white/10 text-xs hover:bg-emerald-500/30">#study</button>
+          </div>
+          <div id="ttSearchResults" class="flex-1 overflow-y-auto space-y-2 no-scrollbar"></div>
+        </div>
+      </div>
+
       <!-- ================= SPOTLIGHT SEARCH OVERLAY ================= -->
       <div id="spotlightOverlay" class="spotlight-overlay">
         <div class="flex items-center gap-2 bg-white/15 border border-white/25 rounded-2xl px-4 py-3 text-white">
@@ -1250,7 +1529,8 @@
       calculator: { name: 'Calculator', color: 'from-zinc-800 to-neutral-950', icon: '🧮' },
       browser: { name: 'AetherWeb', color: 'from-sky-400 to-blue-600', icon: '🧭' },
       camera: { name: 'Camera', color: 'from-indigo-500 to-purple-700', icon: '📷' },
-      gallery: { name: 'Gallery', color: 'from-fuchsia-500 to-indigo-500', icon: '🖼️' }
+      gallery: { name: 'Gallery', color: 'from-fuchsia-500 to-indigo-500', icon: '🖼️' },
+      tiktok: { name: 'TikTok', color: 'from-cyan-500 to-rose-600', icon: '🎶' }
     };
 
     /* ==========================================================================
@@ -1404,11 +1684,13 @@
       if (appId === 'camera') startCameraSimulation();
       if (appId === 'gallery') renderGallery();
       if (appId === 'notes') renderNotesList();
+      if (appId === 'tiktok') initTikTokApp();
     }
 
     function closeActiveApp() {
       if (!OSState.activeApp) return;
       if (OSState.activeApp === 'camera') stopCameraSimulation();
+      if (OSState.activeApp === 'tiktok') stopTikTokAudio();
       document.getElementById(`app-${OSState.activeApp}`)?.classList.remove('open');
       OSState.activeApp = null;
     }
@@ -2402,6 +2684,756 @@
       closeLightbox();
       renderGallery();
       showToast('Photo Deleted', 'bg-rose-400');
+    }
+
+    /* ==========================================================================
+       MINI-APP 9: TIKTOK SHORT-FORM VIDEO PLATFORM
+       ========================================================================== */
+    let TIKTOK_VIDEOS = [
+      {
+        id: 'tt-1',
+        handle: '@rickastley_4k',
+        verified: true,
+        avatar: '🕺',
+        avatarBg: 'from-amber-500 to-rose-600',
+        caption: 'POV: You scrolled one video too far on AetherOS 👀 Never Gonna Give You Up (4K Remaster) #rickroll #fyp #80s #classic',
+        audio: 'Rick Astley — Never Gonna Give You Up (2026 Spatial Remaster)',
+        theme: 'stage',
+        likes: 842900,
+        liked: false,
+        bookmarked: false,
+        bookmarks: 94200,
+        shares: 41800,
+        followed: false,
+        freqs: [293.66, 329.63, 392.00, 329.63, 493.88, 493.88, 440.00],
+        poll: {
+          question: 'Did you actually just get Rickrolled inside a mock OS?',
+          options: [
+            { text: 'Yes and I stayed for the whole chorus 🕺', votes: 68 },
+            { text: 'I saw it coming immediately 😎', votes: 32 }
+          ],
+          votedIdx: null
+        },
+        comments: [
+          { user: '@marcus.dev', text: 'Bro built an entire mobile OS just to Rickroll us 😭🔥', likes: 4820, time: '2h' },
+          { user: '@elena_v', text: 'The stage lighting gradient actually goes hard tho', likes: 1290, time: '1h' },
+          { user: '@synthwave_kid', text: 'Double tapped before I even realized what song it was', likes: 640, time: '24m' }
+        ]
+      },
+      {
+        id: 'tt-2',
+        handle: '@808architect',
+        verified: true,
+        avatar: '🎹',
+        avatarBg: 'from-cyan-500 to-indigo-600',
+        caption: 'Cooking a late-night dark trap beat in FL Studio at 3AM 🎹🔥 Rate the melody 1-10 #flstudio #producer #beatmaker #fyp',
+        audio: 'Original Sound - @808architect (Midnight 808 Loop)',
+        theme: 'synth',
+        likes: 215400,
+        liked: true,
+        bookmarked: true,
+        bookmarks: 38900,
+        shares: 12400,
+        followed: true,
+        freqs: [146.83, 174.61, 220.00, 261.63, 196.00, 220.00],
+        poll: {
+          question: 'Should I drop the full FLP stem pack?',
+          options: [
+            { text: 'Drop it right now 🔥', votes: 84 },
+            { text: 'Needs harder 808s first', votes: 16 }
+          ],
+          votedIdx: null
+        },
+        comments: [
+          { user: '@metro_vibes', text: 'That minor 9th chord progression is pure gold', likes: 912, time: '3h' },
+          { user: '@beat_junkie', text: 'Turn on the sound pill top left—the synth actually plays!!', likes: 540, time: '45m' }
+        ]
+      },
+      {
+        id: 'tt-3',
+        handle: '@tokyo.midnight',
+        verified: true,
+        avatar: '🏎️',
+        avatarBg: 'from-fuchsia-600 to-purple-800',
+        caption: '3:00 AM Rainy Shuto Expressway cruise with zero traffic 🌃🌧️ #nightdrive #jdm #cyberpunk #aesthetic',
+        audio: 'Kavinsky Style — Neon Highway Drift',
+        theme: 'drive',
+        likes: 539100,
+        liked: false,
+        bookmarked: false,
+        bookmarks: 71300,
+        shares: 29500,
+        followed: false,
+        freqs: [196.00, 246.94, 293.66, 369.99],
+        poll: null,
+        comments: [
+          { user: '@gtr_r34', text: 'Unmatched therapy right here.', likes: 2100, time: '5h' },
+          { user: '@luna.escapes', text: 'Need this as my live wallpaper', likes: 830, time: '2h' }
+        ]
+      },
+      {
+        id: 'tt-4',
+        handle: '@aether.ui',
+        verified: true,
+        avatar: '✨',
+        avatarBg: 'from-indigo-500 to-sky-500',
+        caption: 'Micro-interactions & 120Hz spring physics inside AetherOS 2.6 📱💎 Which built-in app is your favorite? #uidesign #aetheros #tech',
+        audio: 'AetherOS — Spatial Glass Soundscape',
+        theme: 'ui',
+        likes: 128700,
+        liked: false,
+        bookmarked: false,
+        bookmarks: 19400,
+        shares: 8700,
+        followed: true,
+        freqs: [329.63, 392.00, 493.88, 587.33],
+        poll: {
+          question: 'Favorite AetherOS feature so far?',
+          options: [
+            { text: 'Dynamic Island + TikTok Feed', votes: 73 },
+            { text: 'Control Center & Wallpapers', votes: 27 }
+          ],
+          votedIdx: null
+        },
+        comments: [
+          { user: '@pixel_craft', text: 'The glass blur and spring curves feel unreal', likes: 430, time: '1h' }
+        ]
+      },
+      {
+        id: 'tt-5',
+        handle: '@lofi.rainroom',
+        verified: false,
+        avatar: '☕',
+        avatarBg: 'from-emerald-600 to-teal-800',
+        caption: 'Locked in for finals week 📚🌧️ 45-minute deep focus rain session #study #lofi #productivity #cozy',
+        audio: 'Warm Rhodes & Window Rain — Study Loop',
+        theme: 'rain',
+        likes: 312000,
+        liked: false,
+        bookmarked: true,
+        bookmarks: 64100,
+        shares: 15200,
+        followed: false,
+        freqs: [261.63, 329.63, 392.00, 493.88],
+        poll: null,
+        comments: [
+          { user: '@medschool_sam', text: 'Saving this to get through organic chemistry tonight', likes: 1540, time: '6h' }
+        ]
+      },
+      {
+        id: 'tt-6',
+        handle: '@optic.mind',
+        verified: false,
+        avatar: '🌀',
+        avatarBg: 'from-violet-600 to-pink-600',
+        caption: 'Stare at the center dot for 10 seconds then look at your keyboard 🤯🌀 #opticalillusion #trippy #mindblown #fyp',
+        audio: 'Hypnotic Spiral Pulse — Optic Mind',
+        theme: 'illusion',
+        likes: 674200,
+        liked: false,
+        bookmarked: false,
+        bookmarks: 88900,
+        shares: 54300,
+        followed: false,
+        freqs: [220.00, 261.63, 311.13, 392.00],
+        poll: null,
+        comments: [
+          { user: '@trippy_tim', text: 'WAIT WHY ARE MY KEYS BREATHING', likes: 8910, time: '4h' }
+        ]
+      }
+    ];
+
+    let ttPausedSet = new Set();
+    let ttSoundEnabled = false;
+    let ttActiveIndex = 0;
+    let ttSynthTimer = null;
+    let ttActiveCommentVidId = null;
+    let ttCommentSort = 'top';
+    let ttNewPostTheme = 'stage';
+    let ttProfileSubTab = 'posts';
+    let ttLastTapTime = 0;
+
+    function formatCompactCount(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return String(num);
+    }
+
+    function getVisualStageHTML(video) {
+      if (video.theme === 'stage') {
+        return `
+          <div class="absolute inset-0 bg-gradient-to-br from-rose-700 via-amber-600 to-indigo-950 anim-stage"></div>
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.28),transparent_60%)]"></div>
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 text-center">
+            <div class="text-7xl mb-3 drop-shadow-2xl animate-bounce">🕺</div>
+            <div class="px-4 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-xs font-extrabold tracking-widest uppercase text-amber-300">Never Gonna Give You Up</div>
+            <div class="text-[11px] text-white/80 mt-2 font-mono">♪ 113 BPM • 4K REMASTER ♪</div>
+          </div>`;
+      }
+      if (video.theme === 'synth') {
+        const bars = Array.from({ length: 14 }, (_, i) => {
+          const delay = (i * 0.11).toFixed(2);
+          const colors = ['bg-cyan-400', 'bg-indigo-400', 'bg-fuchsia-400', 'bg-rose-400'];
+          return `<div class="w-2.5 h-24 rounded-full ${colors[i % colors.length]}" style="animation: synthBarBounce 0.75s ease-in-out ${delay}s infinite;"></div>`;
+        }).join('');
+        return `
+          <div class="absolute inset-0 bg-gradient-to-b from-slate-950 via-indigo-950 to-black"></div>
+          <div class="absolute inset-x-6 top-24 p-4 rounded-3xl bg-white/5 border border-white/15 backdrop-blur-md pointer-events-none">
+            <div class="flex justify-between text-[10px] font-mono text-cyan-300 mb-3">
+              <span>FL STUDIO 2026 • PATTERN 04</span>
+              <span>142 BPM</span>
+            </div>
+            <div class="flex items-end justify-between h-24 gap-1">${bars}</div>
+            <div class="grid grid-cols-8 gap-1 mt-3">
+              ${Array.from({ length: 16 }, (_, idx) => `<div class="h-3 rounded ${idx % 3 === 0 ? 'bg-rose-500' : 'bg-white/15'}"></div>`).join('')}
+            </div>
+          </div>`;
+      }
+      if (video.theme === 'drive') {
+        return `
+          <div class="absolute inset-0 bg-gradient-to-b from-purple-950 via-slate-950 to-black"></div>
+          <div class="absolute top-28 left-1/2 -translate-x-1/2 w-40 h-40 rounded-full bg-gradient-to-tr from-rose-500 to-amber-300 blur-md opacity-80"></div>
+          <div class="absolute bottom-0 inset-x-0 h-1/2 opacity-60" style="background-image: repeating-linear-gradient(0deg, transparent, transparent 28px, #22d3ee 30px); animation: roadMove 0.9s linear infinite;"></div>
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <div class="text-6xl mb-2">🏎️💨</div>
+            <div class="px-3 py-1 rounded-full bg-black/50 border border-cyan-400/40 text-[11px] font-mono text-cyan-300">SHUTO EXPRESSWAY • 03:14 AM</div>
+          </div>`;
+      }
+      if (video.theme === 'ui') {
+        return `
+          <div class="absolute inset-0 bg-gradient-to-br from-indigo-900 via-sky-900 to-slate-950"></div>
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 px-8 pointer-events-none">
+            <div class="w-full p-4 rounded-3xl bg-white/15 backdrop-blur-xl border border-white/25 shadow-2xl transform -rotate-2">
+              <div class="text-xs font-bold text-cyan-300">AetherOS Spatial Engine</div>
+              <div class="text-lg font-extrabold mt-0.5">120Hz Glass Physics</div>
+            </div>
+            <div class="w-full p-4 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-xl transform rotate-2">
+              <div class="text-xs text-white/80">Zero external dependencies • Pure CSS + JS</div>
+            </div>
+          </div>`;
+      }
+      if (video.theme === 'rain') {
+        const drops = Array.from({ length: 18 }, (_, i) => {
+          const left = (i * 5.5) % 96;
+          const delay = (i * 0.17).toFixed(2);
+          return `<div class="absolute top-12 w-0.5 h-6 bg-sky-300/60 rounded-full" style="left:${left}%; animation: rainFall 1.3s linear ${delay}s infinite;"></div>`;
+        }).join('');
+        return `
+          <div class="absolute inset-0 bg-gradient-to-b from-slate-900 via-teal-950 to-neutral-950"></div>
+          ${drops}
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <div class="text-6xl mb-2">☕📚</div>
+            <div class="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-xs text-emerald-200 font-medium">Deep Focus Session • 45:00</div>
+          </div>`;
+      }
+      return `
+        <div class="absolute inset-0 bg-neutral-950 flex items-center justify-center overflow-hidden">
+          <div class="w-72 h-72 rounded-full border-[14px] border-dashed border-fuchsia-500/70 flex items-center justify-center" style="animation: illusionSpin 6s linear infinite;">
+            <div class="w-48 h-48 rounded-full border-[12px] border-dotted border-cyan-400/80 flex items-center justify-center">
+              <div class="w-24 h-24 rounded-full border-[10px] border-dashed border-white/80 flex items-center justify-center">
+                <div class="w-3 h-3 rounded-full bg-rose-500"></div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderTikTokFeed() {
+      const container = document.getElementById('tiktokFeedContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      TIKTOK_VIDEOS.forEach((vid, idx) => {
+        const isPaused = ttPausedSet.has(vid.id);
+        const slide = document.createElement('div');
+        slide.className = 'tiktok-slide select-none';
+        slide.dataset.index = idx;
+        slide.onclick = (e) => handleTikTokCanvasTap(e, vid.id);
+
+        slide.innerHTML = `
+          ${getVisualStageHTML(vid)}
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/35 pointer-events-none"></div>
+
+          <!-- Center Pause Indicator -->
+          <div id="ttPauseBadge-${vid.id}" class="${isPaused ? 'flex' : 'hidden'} absolute inset-0 items-center justify-center pointer-events-none z-20">
+            <div class="w-16 h-16 rounded-full bg-black/50 backdrop-blur-md flex items-center justify-center text-white text-2xl pl-1">▶</div>
+          </div>
+
+          <!-- Right Action Rail -->
+          <div class="absolute right-2.5 bottom-16 z-20 flex flex-col items-center gap-4" onclick="event.stopPropagation()">
+            <!-- Creator Avatar + Follow Badge -->
+            <div class="relative mb-1">
+              <div class="w-11 h-11 rounded-full bg-gradient-to-tr ${vid.avatarBg} border-2 border-white flex items-center justify-center text-xl shadow-lg">${vid.avatar}</div>
+              <button onclick="toggleFollowCreator('${vid.id}')" class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full ${vid.followed ? 'bg-white text-black' : 'bg-rose-500 text-white'} text-xs font-extrabold flex items-center justify-center shadow">
+                ${vid.followed ? '✓' : '+'}
+              </button>
+            </div>
+
+            <!-- Like Button -->
+            <button onclick="toggleLikeTikTok('${vid.id}')" class="flex flex-col items-center gap-0.5 group">
+              <div class="w-10 h-10 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center group-active:scale-125 transition">
+                <svg class="w-7 h-7 ${vid.liked ? 'text-rose-500 fill-rose-500' : 'text-white fill-white'}" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </div>
+              <span class="text-[11px] font-bold drop-shadow">${formatCompactCount(vid.likes)}</span>
+            </button>
+
+            <!-- Comments Button -->
+            <button onclick="openTikTokComments('${vid.id}')" class="flex flex-col items-center gap-0.5 group">
+              <div class="w-10 h-10 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center group-active:scale-110 transition">
+                <svg class="w-7 h-7 text-white fill-white" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </div>
+              <span class="text-[11px] font-bold drop-shadow">${formatCompactCount(vid.comments.length + 420)}</span>
+            </button>
+
+            <!-- Bookmark Button -->
+            <button onclick="toggleBookmarkTikTok('${vid.id}')" class="flex flex-col items-center gap-0.5 group">
+              <div class="w-10 h-10 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center group-active:scale-110 transition">
+                <svg class="w-6 h-6 ${vid.bookmarked ? 'text-amber-400 fill-amber-400' : 'text-white fill-white'}" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span class="text-[11px] font-bold drop-shadow">${formatCompactCount(vid.bookmarks)}</span>
+            </button>
+
+            <!-- Share Button -->
+            <button onclick="shareTikTokVideo('${vid.id}')" class="flex flex-col items-center gap-0.5 group">
+              <div class="w-10 h-10 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center group-active:scale-110 transition">
+                <svg class="w-6 h-6 text-white fill-white" viewBox="0 0 24 24"><path d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/></svg>
+              </div>
+              <span class="text-[11px] font-bold drop-shadow">${formatCompactCount(vid.shares)}</span>
+            </button>
+
+            <!-- Spinning Audio Vinyl Disc -->
+            <button onclick="toggleTikTokAudio()" class="w-10 h-10 rounded-full bg-neutral-900 border-[3px] border-neutral-700 flex items-center justify-center shadow-lg vinyl-spin ${isPaused ? 'vinyl-paused' : ''}" title="Toggle Sound">
+              <span class="text-sm">${vid.avatar}</span>
+            </button>
+          </div>
+
+          <!-- Bottom Metadata & Scrubber -->
+          <div class="absolute left-3.5 right-16 bottom-4 z-20 space-y-1.5 pointer-events-none">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-sm drop-shadow">${vid.handle}</span>
+              ${vid.verified ? '<span class="w-3.5 h-3.5 rounded-full bg-cyan-400 text-black text-[9px] font-extrabold flex items-center justify-center">✓</span>' : ''}
+            </div>
+            <p class="text-xs text-white/95 leading-snug line-clamp-2 drop-shadow">${vid.caption}</p>
+            <div class="flex items-center gap-2 overflow-hidden pt-0.5">
+              <span class="text-xs">🎵</span>
+              <div class="overflow-hidden flex-1">
+                <div class="tiktok-marquee text-[11px] text-white/90 font-medium">${vid.audio} &nbsp;&nbsp;&nbsp; • &nbsp;&nbsp;&nbsp; ${vid.audio}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Progress Bar -->
+          <div class="absolute bottom-0 inset-x-0 h-[2.5px] bg-white/25 z-20">
+            <div class="h-full bg-white/90 w-2/3 rounded-r"></div>
+          </div>
+        `;
+        container.appendChild(slide);
+      });
+    }
+
+    function initTikTokApp() {
+      renderTikTokFeed();
+      renderTikTokFriends();
+      renderTikTokProfile();
+    }
+
+    function handleTikTokCanvasTap(e, vidId) {
+      const now = Date.now();
+      const slide = e.currentTarget;
+      if (now - ttLastTapTime < 280) {
+        // Double-Tap Heart Burst
+        const rect = slide.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        spawnFloatingHeart(slide, x, y);
+
+        const vid = TIKTOK_VIDEOS.find(v => v.id === vidId);
+        if (vid && !vid.liked) {
+          vid.liked = true;
+          vid.likes++;
+          renderTikTokFeed();
+          restoreTikTokScroll();
+        }
+      } else {
+        // Single-Tap Play/Pause
+        if (ttPausedSet.has(vidId)) ttPausedSet.delete(vidId);
+        else ttPausedSet.add(vidId);
+        const badge = document.getElementById(`ttPauseBadge-${vidId}`);
+        if (badge) {
+          badge.classList.toggle('hidden', !ttPausedSet.has(vidId));
+          badge.classList.toggle('flex', ttPausedSet.has(vidId));
+        }
+      }
+      ttLastTapTime = now;
+    }
+
+    function spawnFloatingHeart(container, x, y) {
+      const heart = document.createElement('div');
+      heart.className = 'floating-heart text-6xl drop-shadow-2xl';
+      heart.style.left = `${x}px`;
+      heart.style.top = `${y}px`;
+      heart.textContent = '❤️';
+      container.appendChild(heart);
+      setTimeout(() => heart.remove(), 900);
+    }
+
+    function restoreTikTokScroll() {
+      const container = document.getElementById('tiktokFeedContainer');
+      if (container) container.scrollTop = ttActiveIndex * container.clientHeight;
+    }
+
+    function handleTikTokScroll() {
+      const container = document.getElementById('tiktokFeedContainer');
+      if (!container || !container.clientHeight) return;
+      const newIdx = Math.round(container.scrollTop / container.clientHeight);
+      if (newIdx !== ttActiveIndex && TIKTOK_VIDEOS[newIdx]) {
+        ttActiveIndex = newIdx;
+      }
+    }
+
+    function toggleLikeTikTok(vidId) {
+      const vid = TIKTOK_VIDEOS.find(v => v.id === vidId);
+      if (!vid) return;
+      vid.liked = !vid.liked;
+      vid.likes += vid.liked ? 1 : -1;
+      renderTikTokFeed();
+      restoreTikTokScroll();
+      renderTikTokProfile();
+    }
+
+    function toggleBookmarkTikTok(vidId) {
+      const vid = TIKTOK_VIDEOS.find(v => v.id === vidId);
+      if (!vid) return;
+      vid.bookmarked = !vid.bookmarked;
+      vid.bookmarks += vid.bookmarked ? 1 : -1;
+      renderTikTokFeed();
+      restoreTikTokScroll();
+      showToast(vid.bookmarked ? 'Added to Favorites' : 'Removed from Favorites', 'bg-amber-400');
+    }
+
+    function toggleFollowCreator(vidId) {
+      const vid = TIKTOK_VIDEOS.find(v => v.id === vidId);
+      if (!vid) return;
+      vid.followed = !vid.followed;
+      renderTikTokFeed();
+      restoreTikTokScroll();
+      renderTikTokFriends();
+      showToast(vid.followed ? `Following ${vid.handle}` : `Unfollowed ${vid.handle}`, 'bg-rose-500');
+    }
+
+    function shareTikTokVideo(vidId) {
+      const vid = TIKTOK_VIDEOS.find(v => v.id === vidId);
+      if (!vid) return;
+      vid.shares++;
+      renderTikTokFeed();
+      restoreTikTokScroll();
+      showToast(`Link copied for ${vid.handle}`, 'bg-cyan-400');
+    }
+
+    /* TikTok WebAudio Beat Preview */
+    function toggleTikTokAudio() {
+      ttSoundEnabled = !ttSoundEnabled;
+      const icon = document.getElementById('ttAudioIcon');
+      const label = document.getElementById('ttAudioLabel');
+      if (ttSoundEnabled) {
+        initWebAudio();
+        icon.textContent = '🔊';
+        label.textContent = 'Sound On';
+        playTikTokBeatStep();
+        ttSynthTimer = setInterval(playTikTokBeatStep, 420);
+      } else {
+        stopTikTokAudio();
+      }
+    }
+
+    function stopTikTokAudio() {
+      ttSoundEnabled = false;
+      clearInterval(ttSynthTimer);
+      const icon = document.getElementById('ttAudioIcon');
+      const label = document.getElementById('ttAudioLabel');
+      if (icon) icon.textContent = '🔇';
+      if (label) label.textContent = 'Sound Off';
+    }
+
+    function playTikTokBeatStep() {
+      if (!ttSoundEnabled || !audioCtx || OSState.activeApp !== 'tiktok') return;
+      const vid = TIKTOK_VIDEOS[ttActiveIndex] || TIKTOK_VIDEOS[0];
+      if (ttPausedSet.has(vid.id)) return;
+      const freq = vid.freqs[Math.floor(Math.random() * vid.freqs.length)];
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = vid.theme === 'synth' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.28, audioCtx.currentTime + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.38);
+      osc.connect(g);
+      g.connect(masterGainNode);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.4);
+    }
+
+    /* Comments Drawer & Interactive Poll */
+    function openTikTokComments(vidId) {
+      ttActiveCommentVidId = vidId;
+      const drawer = document.getElementById('ttCommentsDrawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+      renderTikTokComments();
+    }
+
+    function closeTikTokComments() {
+      const drawer = document.getElementById('ttCommentsDrawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+
+    function sortTikTokComments(mode) {
+      ttCommentSort = mode;
+      document.getElementById('ttSortTop').className = mode === 'top'
+        ? 'px-2 py-0.5 rounded-full bg-white text-black text-[10px] font-bold'
+        : 'px-2 py-0.5 rounded-full bg-white/10 text-white/70 text-[10px] font-bold';
+      document.getElementById('ttSortNew').className = mode === 'new'
+        ? 'px-2 py-0.5 rounded-full bg-white text-black text-[10px] font-bold'
+        : 'px-2 py-0.5 rounded-full bg-white/10 text-white/70 text-[10px] font-bold';
+      renderTikTokComments();
+    }
+
+    function renderTikTokComments() {
+      const vid = TIKTOK_VIDEOS.find(v => v.id === ttActiveCommentVidId);
+      if (!vid) return;
+      document.getElementById('ttCommentsHeaderCount').textContent = `${vid.comments.length + 420} comments`;
+      const list = document.getElementById('ttCommentsList');
+      list.innerHTML = '';
+
+      // Render Interactive Comment Poll if present
+      if (vid.poll) {
+        const pollBox = document.createElement('div');
+        pollBox.className = 'p-3 rounded-2xl bg-white/8 border border-white/15 space-y-2';
+        const totalVotes = vid.poll.options.reduce((acc, o) => acc + o.votes, 0);
+        pollBox.innerHTML = `
+          <div class="text-[11px] font-bold text-cyan-300">📊 Creator Poll • ${vid.poll.question}</div>
+          ${vid.poll.options.map((opt, idx) => {
+            const pct = Math.round((opt.votes / totalVotes) * 100);
+            const isSelected = vid.poll.votedIdx === idx;
+            return `
+              <button onclick="voteTikTokPoll(${idx})" class="w-full relative overflow-hidden p-2 rounded-xl border ${isSelected ? 'border-rose-500' : 'border-white/15'} text-left text-xs flex justify-between items-center">
+                <span class="relative z-10 font-medium">${opt.text}</span>
+                ${vid.poll.votedIdx !== null ? `<span class="relative z-10 font-bold text-[11px]">${pct}%</span>` : ''}
+                ${vid.poll.votedIdx !== null ? `<div class="absolute inset-y-0 left-0 bg-rose-500/30" style="width:${pct}%"></div>` : ''}
+              </button>`;
+          }).join('')}
+        `;
+        list.appendChild(pollBox);
+      }
+
+      const sorted = [...vid.comments];
+      if (ttCommentSort === 'top') sorted.sort((a, b) => b.likes - a.likes);
+
+      sorted.forEach(c => {
+        const row = document.createElement('div');
+        row.className = 'flex items-start gap-2.5 text-xs';
+        row.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center font-bold text-[10px] shrink-0">${c.user[1].toUpperCase()}</div>
+          <div class="flex-1">
+            <div class="text-[11px] font-bold text-white/65">${c.user} <span class="font-normal text-[10px] ml-1">${c.time}</span></div>
+            <div class="text-white/95 mt-0.5 leading-snug">${c.text}</div>
+          </div>
+          <div class="text-[10px] text-white/50 flex flex-col items-center">
+            <span>♡</span>
+            <span>${formatCompactCount(c.likes)}</span>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function voteTikTokPoll(optIdx) {
+      const vid = TIKTOK_VIDEOS.find(v => v.id === ttActiveCommentVidId);
+      if (!vid || !vid.poll || vid.poll.votedIdx !== null) return;
+      vid.poll.votedIdx = optIdx;
+      vid.poll.options[optIdx].votes += 1;
+      renderTikTokComments();
+    }
+
+    function postTikTokComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('ttCommentInput');
+      const text = input.value.trim();
+      const vid = TIKTOK_VIDEOS.find(v => v.id === ttActiveCommentVidId);
+      if (!text || !vid) return;
+
+      vid.comments.unshift({ user: '@aether_creator', text, likes: 1, time: 'Just now' });
+      input.value = '';
+      renderTikTokComments();
+      renderTikTokFeed();
+      restoreTikTokScroll();
+    }
+
+    /* Bottom Tabs, Friends, Create Post & Search */
+    function switchTikTokTab(tab) {
+      ['home', 'friends', 'inbox', 'profile'].forEach(t => {
+        const view = document.getElementById(`ttView-${t}`);
+        const nav = document.getElementById(`ttNav-${t}`);
+        if (view) {
+          view.classList.toggle('hidden', t !== tab);
+          view.classList.toggle('flex', t === tab);
+        }
+        if (nav) {
+          nav.classList.toggle('text-white', t === tab);
+          nav.classList.toggle('text-white/55', t !== tab);
+        }
+      });
+      if (tab === 'friends') renderTikTokFriends();
+      if (tab === 'profile') renderTikTokProfile();
+    }
+
+    function switchTikTokFeedTab(mode) {
+      document.getElementById('ttTabFollowing').className = mode === 'following'
+        ? 'text-white border-b-2 border-white pb-1 transition'
+        : 'text-white/60 hover:text-white transition pb-1';
+      document.getElementById('ttTabForYou').className = mode === 'foryou'
+        ? 'text-white border-b-2 border-white pb-1 transition'
+        : 'text-white/60 hover:text-white transition pb-1';
+      showToast(mode === 'following' ? 'Showing Following Feed' : 'Showing For You Feed', 'bg-cyan-400');
+    }
+
+    function renderTikTokFriends() {
+      const list = document.getElementById('ttFriendsList');
+      if (!list) return;
+      list.innerHTML = '';
+      TIKTOK_VIDEOS.forEach(vid => {
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-between';
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr ${vid.avatarBg} flex items-center justify-center text-lg">${vid.avatar}</div>
+            <div>
+              <div class="text-xs font-bold">${vid.handle}</div>
+              <div class="text-[10px] text-white/60">${formatCompactCount(vid.likes)} likes</div>
+            </div>
+          </div>
+          <button onclick="toggleFollowCreator('${vid.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${vid.followed ? 'bg-white/15 text-white' : 'bg-rose-500 text-white'}">
+            ${vid.followed ? 'Following' : 'Follow'}
+          </button>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function switchProfileSubTab(sub) {
+      ttProfileSubTab = sub;
+      document.getElementById('ttProfPostsBtn').className = sub === 'posts' ? 'text-white border-b-2 border-white pb-1' : 'text-white/50 pb-1';
+      document.getElementById('ttProfLikedBtn').className = sub === 'liked' ? 'text-white border-b-2 border-white pb-1' : 'text-white/50 pb-1';
+      renderTikTokProfile();
+    }
+
+    function renderTikTokProfile() {
+      const grid = document.getElementById('ttProfileGrid');
+      if (!grid) return;
+      const items = ttProfileSubTab === 'liked'
+        ? TIKTOK_VIDEOS.filter(v => v.liked)
+        : TIKTOK_VIDEOS.slice(0, 3);
+      grid.innerHTML = items.map(v => `
+        <div onclick="jumpToVideoById('${v.id}')" class="aspect-[3/4] rounded-xl bg-gradient-to-br ${v.avatarBg} p-2 flex flex-col justify-between cursor-pointer relative overflow-hidden">
+          <span class="text-2xl self-center my-auto">${v.avatar}</span>
+          <span class="text-[10px] font-bold drop-shadow">▶ ${formatCompactCount(v.likes)}</span>
+        </div>
+      `).join('');
+    }
+
+    function jumpToVideoById(vidId) {
+      const idx = TIKTOK_VIDEOS.findIndex(v => v.id === vidId);
+      if (idx === -1) return;
+      switchTikTokTab('home');
+      ttActiveIndex = idx;
+      restoreTikTokScroll();
+    }
+
+    function openCreateTikTokModal() {
+      document.getElementById('ttCreateModal').classList.remove('hidden');
+      document.getElementById('ttCreateModal').classList.add('flex');
+    }
+
+    function closeCreateTikTokModal() {
+      document.getElementById('ttCreateModal').classList.add('hidden');
+      document.getElementById('ttCreateModal').classList.remove('flex');
+    }
+
+    function selectNewPostTheme(theme, btn) {
+      ttNewPostTheme = theme;
+      document.querySelectorAll('.tt-theme-opt').forEach(el => el.classList.replace('border-white', 'border-transparent'));
+      btn.classList.replace('border-transparent', 'border-white');
+    }
+
+    function publishTikTokPost() {
+      const caption = document.getElementById('ttNewCaption').value.trim() || 'Fresh drop straight from AetherOS! 🚀 #aetheros #fyp';
+      const audio = document.getElementById('ttNewAudio').value.trim() || 'Original Sound - @aether_creator';
+      const avatarMap = { stage: '🕺', synth: '🎹', illusion: '🌀' };
+
+      TIKTOK_VIDEOS.unshift({
+        id: 'tt-' + Date.now(),
+        handle: '@aether_creator',
+        verified: true,
+        avatar: avatarMap[ttNewPostTheme] || 'Æ',
+        avatarBg: 'from-cyan-400 to-rose-500',
+        caption,
+        audio,
+        theme: ttNewPostTheme,
+        likes: 1,
+        liked: true,
+        bookmarked: false,
+        bookmarks: 0,
+        shares: 0,
+        followed: true,
+        freqs: [261.63, 329.63, 392.00, 523.25],
+        poll: null,
+        comments: []
+      });
+
+      document.getElementById('ttNewCaption').value = '';
+      closeCreateTikTokModal();
+      switchTikTokTab('home');
+      ttActiveIndex = 0;
+      renderTikTokFeed();
+      restoreTikTokScroll();
+      showToast('Published to For You Feed!', 'bg-rose-500');
+    }
+
+    function openTikTokSearch() {
+      document.getElementById('ttSearchOverlay').classList.remove('hidden');
+      document.getElementById('ttSearchOverlay').classList.add('flex');
+      document.getElementById('ttSearchInput').value = '';
+      filterTikTokSearch();
+    }
+
+    function closeTikTokSearch() {
+      document.getElementById('ttSearchOverlay').classList.add('hidden');
+      document.getElementById('ttSearchOverlay').classList.remove('flex');
+    }
+
+    function jumpToTikTokTag(tag) {
+      document.getElementById('ttSearchInput').value = tag;
+      filterTikTokSearch();
+    }
+
+    function filterTikTokSearch() {
+      const q = document.getElementById('ttSearchInput').value.toLowerCase();
+      const box = document.getElementById('ttSearchResults');
+      box.innerHTML = '';
+      TIKTOK_VIDEOS.filter(v => v.caption.toLowerCase().includes(q) || v.handle.toLowerCase().includes(q)).forEach(v => {
+        const row = document.createElement('div');
+        row.onclick = () => { closeTikTokSearch(); jumpToVideoById(v.id); };
+        row.className = 'p-3 rounded-2xl bg-white/10 hover:bg-white/15 flex items-center gap-3 cursor-pointer';
+        row.innerHTML = `
+          <span class="text-2xl">${v.avatar}</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-bold">${v.handle}</div>
+            <div class="text-[11px] text-white/70 truncate">${v.caption}</div>
+          </div>
+        `;
+        box.appendChild(row);
+      });
     }
   </script>
 </body>
