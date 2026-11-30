@@ -1151,6 +1151,18 @@
             </div>
             <span class="text-[11px] font-medium text-white drop-shadow">YouTube</span>
           </button>
+
+          <!-- Clock -->
+          <button onclick="openApp('clock')" class="app-icon-btn flex flex-col items-center gap-1.5">
+            <div class="w-[60px] h-[60px] rounded-[18px] bg-neutral-950 border border-white/25 shadow-lg flex items-center justify-center relative">
+              <div class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center relative shadow-inner">
+                <div class="w-1 h-3.5 bg-black rounded-full origin-bottom -translate-y-1.5 rotate-45"></div>
+                <div class="w-0.5 h-4 bg-amber-500 rounded-full origin-bottom -translate-y-2 -rotate-45"></div>
+                <div class="w-1.5 h-1.5 rounded-full bg-amber-500 z-10"></div>
+              </div>
+            </div>
+            <span class="text-[11px] font-medium text-white drop-shadow">Clock</span>
+          </button>
         </div>
 
         <!-- Spotlight Search Pill -->
@@ -1974,6 +1986,194 @@
         </nav>
       </div>
 
+      <!-- 11. CLOCK APP (World Clock, iOS-Style Alarms, Stopwatch & Timer) -->
+      <div id="app-clock" class="app-window bg-neutral-950 text-white !pt-11 !pb-6">
+        <!-- TAB 1: WORLD CLOCK -->
+        <div id="clockView-world" class="hidden flex-1 flex-col overflow-hidden">
+          <div class="px-5 py-2.5 border-b border-white/10 flex items-center justify-between">
+            <h1 class="text-xl font-bold tracking-tight">World Clock</h1>
+            <span class="text-[11px] text-amber-400 font-semibold">Live UTC Sync</span>
+          </div>
+          <div id="worldClockList" class="flex-1 overflow-y-auto divide-y divide-white/10 px-5 no-scrollbar"></div>
+        </div>
+
+        <!-- TAB 2: ALARMS -->
+        <div id="clockView-alarm" class="flex-1 flex-col flex overflow-hidden">
+          <div class="px-5 py-2.5 border-b border-white/10 flex items-center justify-between">
+            <h1 class="text-xl font-bold tracking-tight">Alarm</h1>
+            <button onclick="openAlarmModal()" class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 font-bold text-lg flex items-center justify-center transition" title="Add Alarm">+</button>
+          </div>
+          <div class="flex-1 overflow-y-auto px-5 py-3 space-y-3 no-scrollbar">
+            <!-- Soundboard Preview Strip -->
+            <div class="p-3 rounded-2xl bg-white/[0.06] border border-white/10 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Apple Classic Tones</span>
+                <button onclick="stopAlarmAudio()" id="stopPreviewBtn" class="hidden text-[10px] font-bold text-rose-400 hover:underline">Stop Sound</button>
+              </div>
+              <div id="alarmToneChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            </div>
+
+            <!-- Alarms List -->
+            <div id="alarmsContainer" class="divide-y divide-white/10"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: STOPWATCH -->
+        <div id="clockView-stopwatch" class="hidden flex-1 flex-col overflow-hidden px-5 pt-4">
+          <div class="text-center my-6">
+            <div id="stopwatchDisplay" class="text-[54px] font-extralight font-mono tracking-tight tabular-nums">00:00.00</div>
+          </div>
+          <div class="flex items-center justify-between px-4 mb-5">
+            <button onclick="lapOrResetStopwatch()" id="swLapBtn" class="w-16 h-16 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center justify-center transition">Lap</button>
+            <button onclick="toggleStopwatch()" id="swStartBtn" class="w-16 h-16 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-400 text-xs font-bold flex items-center justify-center transition">Start</button>
+          </div>
+          <div id="stopwatchLaps" class="flex-1 overflow-y-auto divide-y divide-white/10 border-t border-white/10 text-xs font-mono no-scrollbar"></div>
+        </div>
+
+        <!-- TAB 4: TIMER -->
+        <div id="clockView-timer" class="hidden flex-1 flex-col justify-between overflow-hidden px-5 py-4">
+          <div class="text-center">
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Countdown Timer</span>
+          </div>
+
+          <!-- Preset & Custom Time Setter -->
+          <div id="clockTimerSetup" class="space-y-4 my-auto">
+            <div class="grid grid-cols-3 gap-2 text-center bg-white/[0.06] border border-white/10 rounded-3xl p-4">
+              <div>
+                <div class="text-[10px] text-white/50 uppercase mb-1">Hours</div>
+                <input id="timerSetHours" type="number" min="0" max="23" value="0" class="w-full bg-transparent text-center text-2xl font-bold focus:outline-none" />
+              </div>
+              <div>
+                <div class="text-[10px] text-white/50 uppercase mb-1">Min</div>
+                <input id="timerSetMins" type="number" min="0" max="59" value="5" class="w-full bg-transparent text-center text-2xl font-bold focus:outline-none" />
+              </div>
+              <div>
+                <div class="text-[10px] text-white/50 uppercase mb-1">Sec</div>
+                <input id="timerSetSecs" type="number" min="0" max="59" value="0" class="w-full bg-transparent text-center text-2xl font-bold focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 justify-center">
+              <button onclick="setQuickClockTimer(10)" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold">10s Test</button>
+              <button onclick="setQuickClockTimer(60)" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold">1 min</button>
+              <button onclick="setQuickClockTimer(300)" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold">5 min</button>
+              <button onclick="setQuickClockTimer(900)" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold">15 min</button>
+            </div>
+          </div>
+
+          <!-- Active Countdown Ring -->
+          <div id="clockTimerRunningBox" class="hidden flex-col items-center justify-center my-auto">
+            <div class="w-52 h-52 rounded-full border-4 border-amber-500/40 flex flex-col items-center justify-center relative shadow-[0_0_40px_rgba(245,158,11,0.18)]">
+              <div id="clockTimerBigDisplay" class="text-4xl font-light font-mono tracking-tight">05:00</div>
+              <div class="text-[11px] text-amber-400 mt-1 flex items-center gap-1"><span>🔔</span><span id="clockTimerToneLabel">Radar</span></div>
+            </div>
+          </div>
+
+          <!-- Timer Tone Selector & Start/Cancel Buttons -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white/[0.07] border border-white/10 text-xs">
+              <span class="text-white/70">When Timer Ends</span>
+              <select id="clockTimerToneSelect" onchange="document.getElementById('clockTimerToneLabel').textContent = this.options[this.selectedIndex].text" class="bg-transparent text-amber-400 font-semibold focus:outline-none">
+                <option value="radar" class="bg-neutral-900">Radar (Classic)</option>
+                <option value="reflection" class="bg-neutral-900">Reflection</option>
+                <option value="beacon" class="bg-neutral-900">Beacon</option>
+                <option value="chimes" class="bg-neutral-900">Chimes</option>
+                <option value="circuit" class="bg-neutral-900">Circuit</option>
+                <option value="sencha" class="bg-neutral-900">Sencha</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between px-4">
+              <button onclick="cancelClockTimer()" class="w-16 h-16 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center justify-center">Cancel</button>
+              <button onclick="toggleClockTimer()" id="clockTimerStartBtn" class="w-16 h-16 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-400 text-xs font-bold flex items-center justify-center">Start</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADD / EDIT ALARM MODAL (Inside Clock App) -->
+        <div id="alarmEditModal" class="hidden absolute inset-0 z-40 bg-neutral-950/98 backdrop-blur-2xl flex-col justify-between p-5 pt-6">
+          <div class="flex items-center justify-between">
+            <button onclick="closeAlarmModal()" class="text-xs text-amber-400 font-semibold">Cancel</button>
+            <span class="text-xs font-bold">Add Alarm</span>
+            <button onclick="saveNewAlarm()" class="text-xs text-amber-400 font-bold">Save</button>
+          </div>
+
+          <div class="space-y-4 my-auto">
+            <div class="flex justify-center">
+              <input id="alarmTimeInput" type="time" value="07:30" class="px-5 py-3 rounded-3xl bg-white/10 border border-white/15 text-3xl font-bold text-white focus:outline-none focus:border-amber-400" />
+            </div>
+
+            <div class="rounded-2xl bg-white/[0.07] border border-white/10 divide-y divide-white/10 text-xs">
+              <div class="p-3.5 flex items-center justify-between">
+                <span class="text-white/75">Label</span>
+                <input id="alarmLabelInput" type="text" value="Wake Up" class="bg-transparent text-right font-semibold text-white focus:outline-none" />
+              </div>
+              <div class="p-3.5 flex items-center justify-between">
+                <span class="text-white/75">Sound</span>
+                <div class="flex items-center gap-2">
+                  <select id="alarmSoundSelect" class="bg-transparent text-amber-400 font-semibold focus:outline-none">
+                    <option value="radar" class="bg-neutral-900">Radar (Default)</option>
+                    <option value="reflection" class="bg-neutral-900">Reflection</option>
+                    <option value="beacon" class="bg-neutral-900">Beacon</option>
+                    <option value="chimes" class="bg-neutral-900">Chimes</option>
+                    <option value="circuit" class="bg-neutral-900">Circuit</option>
+                    <option value="sencha" class="bg-neutral-900">Sencha</option>
+                  </select>
+                  <button type="button" onclick="previewSelectedAlarmSound()" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-bold">▶ Test</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" onclick="testTriggerAlarmNow()" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-amber-300 transition">
+              🔔 Ring Alarm Now (Preview Full-Screen Alert)
+            </button>
+          </div>
+          <div class="h-4"></div>
+        </div>
+
+        <!-- Bottom Clock Navigation Bar -->
+        <nav class="h-12 bg-neutral-950 border-t border-white/10 px-2 flex items-center justify-around shrink-0 z-30">
+          <button onclick="switchClockTab('world')" id="clockNav-world" class="flex flex-col items-center gap-0.5 text-white/50">
+            <span class="text-base leading-none">🌐</span>
+            <span class="text-[9px] font-semibold">World Clock</span>
+          </button>
+          <button onclick="switchClockTab('alarm')" id="clockNav-alarm" class="flex flex-col items-center gap-0.5 text-amber-400">
+            <span class="text-base leading-none">⏰</span>
+            <span class="text-[9px] font-semibold">Alarm</span>
+          </button>
+          <button onclick="switchClockTab('stopwatch')" id="clockNav-stopwatch" class="flex flex-col items-center gap-0.5 text-white/50">
+            <span class="text-base leading-none">⏱️</span>
+            <span class="text-[9px] font-semibold">Stopwatch</span>
+          </button>
+          <button onclick="switchClockTab('timer')" id="clockNav-timer" class="flex flex-col items-center gap-0.5 text-white/50">
+            <span class="text-base leading-none">⏳</span>
+            <span class="text-[9px] font-semibold">Timer</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- FULL-SCREEN RINGING ALARM OVERLAY (Strictly Inside Phone) -->
+      <div id="alarmRingingOverlay" class="hidden absolute inset-0 z-[88] bg-neutral-950/95 backdrop-blur-2xl flex-col items-center justify-between py-16 px-6 text-white text-center">
+        <div class="space-y-2 mt-4">
+          <div class="text-xs font-bold uppercase tracking-[0.25em] text-amber-400 animate-pulse">Alarm Ringing</div>
+          <div id="ringingAlarmTime" class="text-6xl font-bold tracking-tight">07:30</div>
+          <div id="ringingAlarmLabel" class="text-base font-medium text-white/80">Wake Up</div>
+          <div id="ringingAlarmTone" class="text-xs text-amber-300/80">♪ Radar</div>
+        </div>
+
+        <div class="w-24 h-24 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-4xl animate-bounce shadow-[0_0_50px_rgba(245,158,11,0.45)]">
+          ⏰
+        </div>
+
+        <div class="w-full space-y-3">
+          <button onclick="snoozeRingingAlarm()" class="w-full py-4 rounded-full bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-sm tracking-wide shadow-lg transition">
+            Snooze (9 min)
+          </button>
+          <button onclick="dismissRingingAlarm()" class="w-full py-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-semibold text-xs tracking-wide transition">
+            Stop
+          </button>
+        </div>
+      </div>
+
       <!-- ================= SPOTLIGHT SEARCH OVERLAY ================= -->
       <div id="spotlightOverlay" class="spotlight-overlay">
         <div class="flex items-center gap-2 bg-white/15 border border-white/25 rounded-2xl px-4 py-3 text-white">
@@ -2114,7 +2314,8 @@
       camera: { name: 'Camera', color: 'from-indigo-500 to-purple-700', icon: '📷' },
       gallery: { name: 'Gallery', color: 'from-fuchsia-500 to-indigo-500', icon: '🖼️' },
       tiktok: { name: 'TikTok', color: 'from-cyan-500 to-rose-600', icon: '🎶' },
-      youtube: { name: 'YouTube', color: 'from-red-600 to-rose-700', icon: '▶️' }
+      youtube: { name: 'YouTube', color: 'from-red-600 to-rose-700', icon: '▶️' },
+      clock: { name: 'Clock', color: 'from-amber-500 to-orange-600', icon: '⏰' }
     };
 
     /* Music Tracks (Declared early to prevent Temporal Dead Zone) */
@@ -2765,6 +2966,7 @@
       if (appId === 'camera') startCameraSimulation();
       if (appId === 'tiktok') initTikTokApp();
       if (appId === 'youtube') initYouTubeApp();
+      if (appId === 'clock') initClockApp();
       if (appId === 'settings') updateBatteryUI();
     }
 
@@ -5394,6 +5596,506 @@
       likedList.innerHTML = likedVids.length
         ? likedVids.map(v => `<div onclick="openYouTubeWatch('${v.id}')" class="text-xs font-medium truncate cursor-pointer hover:text-red-400">👍 ${v.title}</div>`).join('')
         : `<div class="text-[11px] text-[var(--text-secondary)]">Videos you like will appear here.</div>`;
+    }
+
+    /* ==========================================================================
+       MINI-APP 11: CLOCK APP & AUTHENTIC APPLE-STYLE ALARM SOUND ENGINE
+       ========================================================================== */
+    const APPLE_ALARM_TONES = {
+      radar: {
+        name: 'Radar',
+        bpm: 132,
+        // Authentic iOS Radar repeating urgent staccato pulse pattern
+        pattern: [
+          { f: 1046.5, d: 0.08, g: 0.45, type: 'square' },
+          { f: 0, d: 0.06, g: 0 },
+          { f: 1046.5, d: 0.08, g: 0.45, type: 'square' },
+          { f: 0, d: 0.06, g: 0 },
+          { f: 1046.5, d: 0.08, g: 0.45, type: 'square' },
+          { f: 0, d: 0.06, g: 0 },
+          { f: 1318.5, d: 0.14, g: 0.48, type: 'square' },
+          { f: 0, d: 0.32, g: 0 }
+        ]
+      },
+      reflection: {
+        name: 'Reflection',
+        bpm: 110,
+        // Modern iOS default marimba/bell cascading arpeggio
+        pattern: [
+          { f: 587.33, d: 0.16, g: 0.42, type: 'sine' },
+          { f: 880.00, d: 0.16, g: 0.40, type: 'sine' },
+          { f: 739.99, d: 0.16, g: 0.38, type: 'sine' },
+          { f: 659.25, d: 0.22, g: 0.42, type: 'sine' },
+          { f: 880.00, d: 0.16, g: 0.40, type: 'sine' },
+          { f: 1174.66, d: 0.28, g: 0.45, type: 'sine' },
+          { f: 0, d: 0.35, g: 0 }
+        ]
+      },
+      beacon: {
+        name: 'Beacon',
+        bpm: 120,
+        pattern: [
+          { f: 880.00, d: 0.18, g: 0.45, type: 'triangle' },
+          { f: 1174.66, d: 0.18, g: 0.45, type: 'triangle' },
+          { f: 0, d: 0.12, g: 0 },
+          { f: 880.00, d: 0.18, g: 0.45, type: 'triangle' },
+          { f: 1318.51, d: 0.24, g: 0.48, type: 'triangle' },
+          { f: 0, d: 0.4, g: 0 }
+        ]
+      },
+      chimes: {
+        name: 'Chimes',
+        bpm: 95,
+        pattern: [
+          { f: 523.25, d: 0.25, g: 0.38, type: 'sine' },
+          { f: 659.25, d: 0.25, g: 0.38, type: 'sine' },
+          { f: 783.99, d: 0.25, g: 0.40, type: 'sine' },
+          { f: 1046.50, d: 0.45, g: 0.42, type: 'sine' },
+          { f: 0, d: 0.35, g: 0 }
+        ]
+      },
+      circuit: {
+        name: 'Circuit',
+        bpm: 128,
+        pattern: [
+          { f: 659.25, d: 0.1, g: 0.36, type: 'sawtooth' },
+          { f: 987.77, d: 0.1, g: 0.36, type: 'sawtooth' },
+          { f: 1318.51, d: 0.14, g: 0.40, type: 'sawtooth' },
+          { f: 783.99, d: 0.14, g: 0.36, type: 'sawtooth' },
+          { f: 0, d: 0.25, g: 0 }
+        ]
+      },
+      sencha: {
+        name: 'Sencha',
+        bpm: 104,
+        pattern: [
+          { f: 440.00, d: 0.18, g: 0.38, type: 'sine' },
+          { f: 554.37, d: 0.18, g: 0.38, type: 'sine' },
+          { f: 659.25, d: 0.22, g: 0.40, type: 'sine' },
+          { f: 880.00, d: 0.32, g: 0.42, type: 'sine' },
+          { f: 0, d: 0.3, g: 0 }
+        ]
+      }
+    };
+
+    const WORLD_CITIES = [
+      { city: 'London', tz: 'Europe/London', diff: 'Today, +0HRS' },
+      { city: 'Amsterdam', tz: 'Europe/Amsterdam', diff: 'Today, +1HR' },
+      { city: 'New York', tz: 'America/New_York', diff: 'Today, -5HRS' },
+      { city: 'Tokyo', tz: 'Asia/Tokyo', diff: 'Tomorrow, +9HRS' },
+      { city: 'Sydney', tz: 'Australia/Sydney', diff: 'Tomorrow, +11HRS' }
+    ];
+
+    let alarmsList = JSON.parse(localStorage.getItem('aetheros_alarms') || 'null') || [
+      { id: 'al-1', time: '07:00', label: 'Morning Routine', tone: 'reflection', enabled: true },
+      { id: 'al-2', time: '08:30', label: 'Standup Meeting', tone: 'radar', enabled: true },
+      { id: 'al-3', time: '22:30', label: 'Wind Down', tone: 'chimes', enabled: false }
+    ];
+
+    let alarmAudioLoopTimer = null;
+    let activeRingingAlarm = null;
+    let lastTriggeredMinute = '';
+
+    // Stopwatch state
+    let swRunning = false;
+    let swElapsedMs = 0;
+    let swInterval = null;
+    let swLaps = [];
+
+    // Clock App Dedicated Timer state
+    let clockTimerTotalSecs = 300;
+    let clockTimerRemainingSecs = 300;
+    let clockTimerRunning = false;
+    let clockTimerInterval = null;
+
+    function persistAlarms() {
+      localStorage.setItem('aetheros_alarms', JSON.stringify(alarmsList));
+    }
+
+    function playAppleAlarmTone(toneKey, loop = false) {
+      stopAlarmAudio();
+      initWebAudio();
+      const tone = APPLE_ALARM_TONES[toneKey] || APPLE_ALARM_TONES.radar;
+
+      const scheduleSequence = () => {
+        if (!audioCtx) return;
+        let offset = 0;
+        tone.pattern.forEach(step => {
+          if (step.f > 0) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = step.type || 'sine';
+            osc.frequency.setValueAtTime(step.f, audioCtx.currentTime + offset);
+
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(step.g, audioCtx.currentTime + offset + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + step.d);
+
+            osc.connect(gain);
+            gain.connect(masterGainNode);
+            osc.start(audioCtx.currentTime + offset);
+            osc.stop(audioCtx.currentTime + offset + step.d + 0.02);
+          }
+          offset += step.d;
+        });
+        return offset * 1000;
+      };
+
+      const totalMs = scheduleSequence();
+      const stopBtn = document.getElementById('stopPreviewBtn');
+      if (stopBtn) stopBtn.classList.remove('hidden');
+
+      if (loop) {
+        alarmAudioLoopTimer = setInterval(scheduleSequence, Math.max(600, totalMs));
+      } else {
+        alarmAudioLoopTimer = setTimeout(() => {
+          if (stopBtn) stopBtn.classList.add('hidden');
+        }, totalMs + 100);
+      }
+    }
+
+    function stopAlarmAudio() {
+      clearInterval(alarmAudioLoopTimer);
+      clearTimeout(alarmAudioLoopTimer);
+      alarmAudioLoopTimer = null;
+      const stopBtn = document.getElementById('stopPreviewBtn');
+      if (stopBtn) stopBtn.classList.add('hidden');
+    }
+
+    function initClockApp() {
+      renderWorldClocks();
+      renderAlarmToneChips();
+      renderAlarmsList();
+    }
+
+    function switchClockTab(tab) {
+      ['world', 'alarm', 'stopwatch', 'timer'].forEach(t => {
+        const view = document.getElementById(`clockView-${t}`);
+        const nav = document.getElementById(`clockNav-${t}`);
+        if (view) {
+          view.classList.toggle('hidden', t !== tab);
+          view.classList.toggle('flex', t === tab);
+        }
+        if (nav) {
+          nav.classList.toggle('text-amber-400', t === tab);
+          nav.classList.toggle('text-white/50', t !== tab);
+        }
+      });
+      if (tab === 'world') renderWorldClocks();
+    }
+
+    function renderWorldClocks() {
+      const list = document.getElementById('worldClockList');
+      if (!list) return;
+      const now = new Date();
+      list.innerHTML = WORLD_CITIES.map(item => {
+        let cityTime = '12:00';
+        try {
+          cityTime = now.toLocaleTimeString('en-GB', { timeZone: item.tz, hour: '2-digit', minute: '2-digit' });
+        } catch (e) {}
+        return `
+          <div class="py-4 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] text-white/50">${item.diff}</div>
+              <div class="text-lg font-semibold mt-0.5">${item.city}</div>
+            </div>
+            <div class="text-3xl font-light tracking-tight tabular-nums">${cityTime}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAlarmToneChips() {
+      const box = document.getElementById('alarmToneChips');
+      if (!box) return;
+      box.innerHTML = Object.entries(APPLE_ALARM_TONES).map(([key, tone]) => `
+        <button onclick="playAppleAlarmTone('${key}', false)" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-500/25 hover:text-amber-300 text-[11px] font-semibold shrink-0 transition flex items-center gap-1">
+          <span>♪</span><span>${tone.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderAlarmsList() {
+      const container = document.getElementById('alarmsContainer');
+      if (!container) return;
+      if (alarmsList.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-xs text-white/50">No alarms set. Tap + to create one.</div>`;
+        return;
+      }
+
+      container.innerHTML = alarmsList.map(al => {
+        const toneName = APPLE_ALARM_TONES[al.tone]?.name || 'Radar';
+        return `
+          <div class="py-3.5 flex items-center justify-between gap-3">
+            <div class="${al.enabled ? 'opacity-100' : 'opacity-45'} transition">
+              <div class="text-3xl font-light tracking-tight tabular-nums">${al.time}</div>
+              <div class="text-xs text-white/75 mt-0.5">${al.label} • <span class="text-amber-400">${toneName}</span></div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="deleteAlarm('${al.id}')" class="w-7 h-7 rounded-full bg-white/5 hover:bg-rose-500/25 text-white/50 hover:text-rose-400 text-xs flex items-center justify-center transition" title="Delete Alarm">✕</button>
+              <button onclick="toggleAlarmEnabled('${al.id}')" class="w-12 h-7 rounded-full ${al.enabled ? 'bg-emerald-500' : 'bg-white/20'} p-1 transition relative">
+                <span class="block w-5 h-5 rounded-full bg-white transition-transform ${al.enabled ? 'translate-x-5' : 'translate-x-0'}"></span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleAlarmEnabled(id) {
+      const al = alarmsList.find(a => a.id === id);
+      if (!al) return;
+      al.enabled = !al.enabled;
+      persistAlarms();
+      renderAlarmsList();
+      if (al.enabled) showToast(`Alarm set for ${al.time}`, 'bg-amber-400');
+    }
+
+    function deleteAlarm(id) {
+      alarmsList = alarmsList.filter(a => a.id !== id);
+      persistAlarms();
+      renderAlarmsList();
+    }
+
+    function openAlarmModal() {
+      const modal = document.getElementById('alarmEditModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAlarmModal() {
+      stopAlarmAudio();
+      const modal = document.getElementById('alarmEditModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function previewSelectedAlarmSound() {
+      const key = document.getElementById('alarmSoundSelect').value;
+      playAppleAlarmTone(key, false);
+    }
+
+    function saveNewAlarm() {
+      const time = document.getElementById('alarmTimeInput').value || '07:30';
+      const label = document.getElementById('alarmLabelInput').value.trim() || 'Alarm';
+      const tone = document.getElementById('alarmSoundSelect').value || 'radar';
+
+      alarmsList.push({
+        id: 'al-' + Date.now(),
+        time,
+        label,
+        tone,
+        enabled: true
+      });
+      alarmsList.sort((a, b) => a.time.localeCompare(b.time));
+      persistAlarms();
+      renderAlarmsList();
+      closeAlarmModal();
+      showToast(`Alarm saved for ${time}`, 'bg-amber-400');
+    }
+
+    function testTriggerAlarmNow() {
+      const time = document.getElementById('alarmTimeInput').value || '07:30';
+      const label = document.getElementById('alarmLabelInput').value.trim() || 'Wake Up';
+      const tone = document.getElementById('alarmSoundSelect').value || 'radar';
+      closeAlarmModal();
+      triggerAlarmRing({ time, label, tone });
+    }
+
+    function triggerAlarmRing(alarmObj) {
+      if (OSState.battery.isDead) return;
+      if (OSState.isSleeping) wakeScreen();
+
+      activeRingingAlarm = alarmObj;
+      const toneName = APPLE_ALARM_TONES[alarmObj.tone]?.name || 'Radar';
+      document.getElementById('ringingAlarmTime').textContent = alarmObj.time;
+      document.getElementById('ringingAlarmLabel').textContent = alarmObj.label;
+      document.getElementById('ringingAlarmTone').textContent = `♪ ${toneName}`;
+
+      const overlay = document.getElementById('alarmRingingOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      playAppleAlarmTone(alarmObj.tone, true);
+    }
+
+    function dismissRingingAlarm() {
+      stopAlarmAudio();
+      activeRingingAlarm = null;
+      const overlay = document.getElementById('alarmRingingOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function snoozeRingingAlarm() {
+      const snoozedLabel = activeRingingAlarm ? `${activeRingingAlarm.label} (Snoozed)` : 'Snoozed Alarm';
+      const tone = activeRingingAlarm?.tone || 'radar';
+      dismissRingingAlarm();
+
+      const future = new Date(Date.now() + 9 * 60000);
+      const snoozeTime = `${String(future.getHours()).padStart(2, '0')}:${String(future.getMinutes()).padStart(2, '0')}`;
+      alarmsList.push({
+        id: 'al-snooze-' + Date.now(),
+        time: snoozeTime,
+        label: snoozedLabel,
+        tone,
+        enabled: true
+      });
+      persistAlarms();
+      renderAlarmsList();
+      showToast(`Snoozed until ${snoozeTime}`, 'bg-amber-400');
+    }
+
+    // Check real-time clock every second for scheduled alarms
+    setInterval(() => {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (now.getSeconds() === 0 && lastTriggeredMinute !== hhmm) {
+        const match = alarmsList.find(a => a.enabled && a.time === hhmm);
+        if (match) {
+          lastTriggeredMinute = hhmm;
+          triggerAlarmRing(match);
+        }
+      }
+      if (OSState.activeApp === 'clock') renderWorldClocks();
+    }, 1000);
+
+    /* Stopwatch Logic */
+    function formatStopwatch(ms) {
+      const totalCentis = Math.floor(ms / 10);
+      const cs = String(totalCentis % 100).padStart(2, '0');
+      const totalSecs = Math.floor(totalCentis / 100);
+      const s = String(totalSecs % 60).padStart(2, '0');
+      const m = String(Math.floor(totalSecs / 60)).padStart(2, '0');
+      return `${m}:${s}.${cs}`;
+    }
+
+    function toggleStopwatch() {
+      swRunning = !swRunning;
+      const startBtn = document.getElementById('swStartBtn');
+      const lapBtn = document.getElementById('swLapBtn');
+
+      if (swRunning) {
+        const startTime = Date.now() - swElapsedMs;
+        startBtn.textContent = 'Stop';
+        startBtn.className = 'w-16 h-16 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-400 text-xs font-bold flex items-center justify-center transition';
+        lapBtn.textContent = 'Lap';
+        swInterval = setInterval(() => {
+          swElapsedMs = Date.now() - startTime;
+          document.getElementById('stopwatchDisplay').textContent = formatStopwatch(swElapsedMs);
+        }, 31);
+      } else {
+        clearInterval(swInterval);
+        startBtn.textContent = 'Start';
+        startBtn.className = 'w-16 h-16 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-400 text-xs font-bold flex items-center justify-center transition';
+        lapBtn.textContent = 'Reset';
+      }
+    }
+
+    function lapOrResetStopwatch() {
+      if (swRunning) {
+        swLaps.unshift({ num: swLaps.length + 1, time: formatStopwatch(swElapsedMs) });
+        renderStopwatchLaps();
+      } else {
+        swElapsedMs = 0;
+        swLaps = [];
+        document.getElementById('stopwatchDisplay').textContent = '00:00.00';
+        document.getElementById('swLapBtn').textContent = 'Lap';
+        renderStopwatchLaps();
+      }
+    }
+
+    function renderStopwatchLaps() {
+      const box = document.getElementById('stopwatchLaps');
+      if (!box) return;
+      box.innerHTML = swLaps.map(l => `
+        <div class="py-2.5 flex justify-between text-white/80">
+          <span>Lap ${l.num}</span>
+          <span>${l.time}</span>
+        </div>
+      `).join('');
+    }
+
+    /* Clock App Timer Logic */
+    function setQuickClockTimer(totalSecs) {
+      const h = Math.floor(totalSecs / 3600);
+      const m = Math.floor((totalSecs % 3600) / 60);
+      const s = totalSecs % 60;
+      document.getElementById('timerSetHours').value = h;
+      document.getElementById('timerSetMins').value = m;
+      document.getElementById('timerSetSecs').value = s;
+    }
+
+    function formatHMS(secs) {
+      const h = Math.floor(secs / 3600);
+      const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
+    }
+
+    function toggleClockTimer() {
+      const startBtn = document.getElementById('clockTimerStartBtn');
+      const setupBox = document.getElementById('clockTimerSetup');
+      const runBox = document.getElementById('clockTimerRunningBox');
+
+      if (!clockTimerRunning) {
+        if (setupBox && !setupBox.classList.contains('hidden')) {
+          const h = parseInt(document.getElementById('timerSetHours').value || '0', 10);
+          const m = parseInt(document.getElementById('timerSetMins').value || '0', 10);
+          const s = parseInt(document.getElementById('timerSetSecs').value || '0', 10);
+          clockTimerTotalSecs = Math.max(1, h * 3600 + m * 60 + s);
+          clockTimerRemainingSecs = clockTimerTotalSecs;
+          setupBox.classList.add('hidden');
+          runBox.classList.remove('hidden');
+          runBox.classList.add('flex');
+        }
+
+        clockTimerRunning = true;
+        OSState.islandTimerSecs = clockTimerRemainingSecs;
+        if (!OSState.islandTimerRunning) toggleIslandTimer();
+
+        startBtn.textContent = 'Pause';
+        startBtn.className = 'w-16 h-16 rounded-full bg-amber-500/25 border border-amber-400/50 text-amber-400 text-xs font-bold flex items-center justify-center';
+        document.getElementById('clockTimerBigDisplay').textContent = formatHMS(clockTimerRemainingSecs);
+
+        clearInterval(clockTimerInterval);
+        clockTimerInterval = setInterval(() => {
+          if (!clockTimerRunning) return;
+          clockTimerRemainingSecs = Math.max(0, clockTimerRemainingSecs - 1);
+          document.getElementById('clockTimerBigDisplay').textContent = formatHMS(clockTimerRemainingSecs);
+
+          if (clockTimerRemainingSecs === 0) {
+            const toneKey = document.getElementById('clockTimerToneSelect').value || 'radar';
+            cancelClockTimer();
+            triggerAlarmRing({ time: 'Timer Done', label: 'Countdown Complete', tone: toneKey });
+          }
+        }, 1000);
+      } else {
+        clockTimerRunning = false;
+        clearInterval(clockTimerInterval);
+        startBtn.textContent = 'Resume';
+        startBtn.className = 'w-16 h-16 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-400 text-xs font-bold flex items-center justify-center';
+      }
+    }
+
+    function cancelClockTimer() {
+      clockTimerRunning = false;
+      clearInterval(clockTimerInterval);
+      if (OSState.islandTimerRunning) resetIslandTimer();
+
+      const setupBox = document.getElementById('clockTimerSetup');
+      const runBox = document.getElementById('clockTimerRunningBox');
+      const startBtn = document.getElementById('clockTimerStartBtn');
+
+      if (runBox) {
+        runBox.classList.add('hidden');
+        runBox.classList.remove('flex');
+      }
+      if (setupBox) setupBox.classList.remove('hidden');
+      if (startBtn) {
+        startBtn.textContent = 'Start';
+        startBtn.className = 'w-16 h-16 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-400 text-xs font-bold flex items-center justify-center';
+      }
     }
   </script>
 </body>
