@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AetherOS — Mobile OS</title>
+  <title>AetherOS — Futuristic Mobile Operating System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1986,7 +1986,87 @@
 
       <!-- ================= RECENT APPS SWITCHER ================= -->
       <div id="recentsOverlay" class="recents-overlay text-white">
-      <script>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold tracking-tight">Recent Apps</h2>
+          <div class="flex items-center gap-2">
+            <button onclick="clearAllRecents()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-rose-500/30 text-xs font-semibold transition">Clear All</button>
+            <button onclick="closeRecents()" class="px-3 py-1 rounded-full bg-indigo-500 text-xs font-semibold">Done</button>
+          </div>
+        </div>
+        <div id="recentsCards" class="flex-1 flex items-center gap-4 overflow-x-auto py-2 px-1 no-scrollbar"></div>
+      </div>
+
+      <!-- ================= CONTROL CENTER SHADE ================= -->
+      <div id="controlCenter" class="control-center text-white" onclick="if (event.target === this) closeControlCenter()">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-widest text-white/70">Control Center</span>
+          <button onclick="closeControlCenter()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs font-bold">✕</button>
+        </div>
+
+        <!-- Connectivity Toggles -->
+        <div class="grid grid-cols-3 gap-2.5 mb-3">
+          <button id="ccWifiBtn" onclick="toggleQuickSetting('wifi')" class="h-12 rounded-2xl bg-sky-500 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
+            <span>📶</span><span>Wi-Fi</span>
+          </button>
+          <button id="ccBtBtn" onclick="toggleQuickSetting('bluetooth')" class="h-12 rounded-2xl bg-indigo-500 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
+            <span>ᛒ</span><span>Bluetooth</span>
+          </button>
+          <button id="ccAirBtn" onclick="toggleQuickSetting('airplane')" class="h-12 rounded-2xl bg-white/15 text-white flex flex-col items-center justify-center text-[10px] font-semibold transition">
+            <span>✈️</span><span>Airplane</span>
+          </button>
+        </div>
+
+        <!-- Brightness & Volume Sliders -->
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div class="p-3 rounded-3xl bg-white/10 border border-white/15 space-y-2">
+            <div class="flex justify-between text-[11px] font-semibold">
+              <span>☀️ Brightness</span>
+              <span id="ccBrightText">100%</span>
+            </div>
+            <input id="ccBrightSlider" type="range" min="25" max="100" value="100" oninput="setBrightness(this.value)" class="w-full os-slider" />
+          </div>
+          <div class="p-3 rounded-3xl bg-white/10 border border-white/15 space-y-2">
+            <div class="flex justify-between text-[11px] font-semibold">
+              <span>🔊 Volume</span>
+              <span id="ccVolText">75%</span>
+            </div>
+            <input id="ccVolSlider" type="range" min="0" max="100" value="75" oninput="setVolume(this.value)" class="w-full os-slider" />
+          </div>
+        </div>
+
+        <!-- Power & Appearance Quick Actions -->
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <button id="ccChargerBtn" onclick="toggleCharger()" class="py-2.5 px-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/30 transition">⚡ Charge</button>
+          <button id="ccLowPowerBtn" onclick="toggleLowPowerMode()" class="py-2.5 px-2 rounded-2xl bg-white/12 border border-white/15 text-[11px] font-semibold hover:bg-white/20 transition">🪫 Low Power</button>
+          <button onclick="toggleTheme()" class="py-2.5 px-2 rounded-2xl bg-white/12 border border-white/15 text-[11px] font-semibold hover:bg-white/20 transition">🌓 Theme</button>
+        </div>
+
+        <!-- Mini Media Player Widget -->
+        <div class="p-3.5 rounded-3xl bg-white/10 border border-white/15 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-pink-500 to-violet-600 flex items-center justify-center text-base shrink-0">🎵</span>
+            <div class="truncate">
+              <div id="ccTrackTitle" class="text-xs font-bold truncate">Midnight Nebula</div>
+              <div class="text-[10px] text-white/60">Aether Synth Audio</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="prevTrack()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs">⏮</button>
+            <button id="ccPlayBtn" onclick="togglePlayMusic()" class="w-9 h-9 rounded-full bg-white text-black font-bold flex items-center justify-center text-xs">▶</button>
+            <button onclick="nextTrack()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs">⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= GLOBAL HOME INDICATOR PILL ================= -->
+      <div onclick="handleHomePillTap()" title="Tap to go Home • Double-tap for Multitasking" class="absolute bottom-1.5 inset-x-0 h-5 z-50 flex items-center justify-center cursor-pointer group">
+        <div class="w-32 h-1.5 rounded-full bg-white/75 group-hover:bg-white group-active:scale-95 transition shadow"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
     /* ==========================================================================
        AetherOS Core State & Architecture
        ========================================================================== */
@@ -3067,7 +3147,11 @@
     }
 
     function openControlCenter() {
-      document.getElementById('controlCenter').classList.add('open');
+      document.getElementById('controlCenter')?.classList.add('open');
+    }
+
+    function closeControlCenter() {
+      document.getElementById('controlCenter')?.classList.remove('open');
     }
 
     function closeControlCenter() {
