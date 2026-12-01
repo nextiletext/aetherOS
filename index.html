@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AetherOS</title>
+  <title>AetherOS — Futuristic Mobile Operating System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2005,12 +2005,15 @@
           </div>
           <div class="flex-1 overflow-y-auto px-5 py-3 space-y-3 no-scrollbar">
             <!-- Soundboard Preview Strip -->
-            <div class="p-3 rounded-2xl bg-white/[0.06] border border-white/10 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Apple Classic Tones</span>
-                <button onclick="stopAlarmAudio()" id="stopPreviewBtn" class="hidden text-[10px] font-bold text-rose-400 hover:underline">Stop Sound</button>
+            <div class="p-3 rounded-2xl bg-white/[0.06] border border-white/10 flex items-center justify-between">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Alarm & Timer Sound</div>
+                <div class="text-xs font-semibold text-white mt-0.5">♪ Radar (<code class="text-amber-300/90 text-[10px]">iphonealarm.mp3</code>)</div>
               </div>
-              <div id="alarmToneChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+              <div class="flex items-center gap-2">
+                <button onclick="playAppleAlarmTone('radar', false)" class="px-3 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[11px] font-bold transition">▶ Preview</button>
+                <button onclick="stopAlarmAudio()" id="stopPreviewBtn" class="hidden px-2.5 py-1.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">Stop</button>
+              </div>
             </div>
 
             <!-- Alarms List -->
@@ -2069,18 +2072,14 @@
             </div>
           </div>
 
-          <!-- Timer Tone Selector & Start/Cancel Buttons -->
+          <!-- Timer Tone Display & Start/Cancel Buttons -->
           <div class="space-y-3">
             <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white/[0.07] border border-white/10 text-xs">
               <span class="text-white/70">When Timer Ends</span>
-              <select id="clockTimerToneSelect" onchange="document.getElementById('clockTimerToneLabel').textContent = this.options[this.selectedIndex].text" class="bg-transparent text-amber-400 font-semibold focus:outline-none">
-                <option value="radar" class="bg-neutral-900">Radar (Classic)</option>
-                <option value="reflection" class="bg-neutral-900">Reflection</option>
-                <option value="beacon" class="bg-neutral-900">Beacon</option>
-                <option value="chimes" class="bg-neutral-900">Chimes</option>
-                <option value="circuit" class="bg-neutral-900">Circuit</option>
-                <option value="sencha" class="bg-neutral-900">Sencha</option>
-              </select>
+              <span class="text-amber-400 font-semibold flex items-center gap-1.5">
+                <span>Radar</span>
+                <button type="button" onclick="playAppleAlarmTone('radar', false)" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-bold">▶</button>
+              </span>
             </div>
             <div class="flex items-center justify-between px-4">
               <button onclick="cancelClockTimer()" class="w-16 h-16 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold flex items-center justify-center">Cancel</button>
@@ -2110,14 +2109,7 @@
               <div class="p-3.5 flex items-center justify-between">
                 <span class="text-white/75">Sound</span>
                 <div class="flex items-center gap-2">
-                  <select id="alarmSoundSelect" class="bg-transparent text-amber-400 font-semibold focus:outline-none">
-                    <option value="radar" class="bg-neutral-900">Radar (Default)</option>
-                    <option value="reflection" class="bg-neutral-900">Reflection</option>
-                    <option value="beacon" class="bg-neutral-900">Beacon</option>
-                    <option value="chimes" class="bg-neutral-900">Chimes</option>
-                    <option value="circuit" class="bg-neutral-900">Circuit</option>
-                    <option value="sencha" class="bg-neutral-900">Sencha</option>
-                  </select>
+                  <span class="text-amber-400 font-semibold">Radar</span>
                   <button type="button" onclick="previewSelectedAlarmSound()" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-bold">▶ Test</button>
                 </div>
               </div>
@@ -5599,84 +5591,10 @@
     }
 
     /* ==========================================================================
-       MINI-APP 11: CLOCK APP & AUTHENTIC APPLE-STYLE ALARM SOUND ENGINE
+       MINI-APP 11: CLOCK APP & RADAR ALARM SOUND ENGINE (iphonealarm.mp3)
        ========================================================================== */
-    const APPLE_ALARM_TONES = {
-      radar: {
-        name: 'Radar',
-        bpm: 132,
-        // Authentic iOS Radar repeating urgent staccato pulse pattern
-        pattern: [
-          { f: 1046.5, d: 0.08, g: 0.45, type: 'square' },
-          { f: 0, d: 0.06, g: 0 },
-          { f: 1046.5, d: 0.08, g: 0.45, type: 'square' },
-          { f: 0, d: 0.06, g: 0 },
-          { f: 1046.5, d: 0.08, g: 0.45, type: 'square' },
-          { f: 0, d: 0.06, g: 0 },
-          { f: 1318.5, d: 0.14, g: 0.48, type: 'square' },
-          { f: 0, d: 0.32, g: 0 }
-        ]
-      },
-      reflection: {
-        name: 'Reflection',
-        bpm: 110,
-        // Modern iOS default marimba/bell cascading arpeggio
-        pattern: [
-          { f: 587.33, d: 0.16, g: 0.42, type: 'sine' },
-          { f: 880.00, d: 0.16, g: 0.40, type: 'sine' },
-          { f: 739.99, d: 0.16, g: 0.38, type: 'sine' },
-          { f: 659.25, d: 0.22, g: 0.42, type: 'sine' },
-          { f: 880.00, d: 0.16, g: 0.40, type: 'sine' },
-          { f: 1174.66, d: 0.28, g: 0.45, type: 'sine' },
-          { f: 0, d: 0.35, g: 0 }
-        ]
-      },
-      beacon: {
-        name: 'Beacon',
-        bpm: 120,
-        pattern: [
-          { f: 880.00, d: 0.18, g: 0.45, type: 'triangle' },
-          { f: 1174.66, d: 0.18, g: 0.45, type: 'triangle' },
-          { f: 0, d: 0.12, g: 0 },
-          { f: 880.00, d: 0.18, g: 0.45, type: 'triangle' },
-          { f: 1318.51, d: 0.24, g: 0.48, type: 'triangle' },
-          { f: 0, d: 0.4, g: 0 }
-        ]
-      },
-      chimes: {
-        name: 'Chimes',
-        bpm: 95,
-        pattern: [
-          { f: 523.25, d: 0.25, g: 0.38, type: 'sine' },
-          { f: 659.25, d: 0.25, g: 0.38, type: 'sine' },
-          { f: 783.99, d: 0.25, g: 0.40, type: 'sine' },
-          { f: 1046.50, d: 0.45, g: 0.42, type: 'sine' },
-          { f: 0, d: 0.35, g: 0 }
-        ]
-      },
-      circuit: {
-        name: 'Circuit',
-        bpm: 128,
-        pattern: [
-          { f: 659.25, d: 0.1, g: 0.36, type: 'sawtooth' },
-          { f: 987.77, d: 0.1, g: 0.36, type: 'sawtooth' },
-          { f: 1318.51, d: 0.14, g: 0.40, type: 'sawtooth' },
-          { f: 783.99, d: 0.14, g: 0.36, type: 'sawtooth' },
-          { f: 0, d: 0.25, g: 0 }
-        ]
-      },
-      sencha: {
-        name: 'Sencha',
-        bpm: 104,
-        pattern: [
-          { f: 440.00, d: 0.18, g: 0.38, type: 'sine' },
-          { f: 554.37, d: 0.18, g: 0.38, type: 'sine' },
-          { f: 659.25, d: 0.22, g: 0.40, type: 'sine' },
-          { f: 880.00, d: 0.32, g: 0.42, type: 'sine' },
-          { f: 0, d: 0.3, g: 0 }
-        ]
-      }
-    };
+    const alarmAudioPlayer = new Audio('iphonealarm.mp3');
+    alarmAudioPlayer.preload = 'auto';
 
     const WORLD_CITIES = [
       { city: 'London', tz: 'Europe/London', diff: 'Today, +0HRS' },
@@ -5687,12 +5605,11 @@
     ];
 
     let alarmsList = JSON.parse(localStorage.getItem('aetheros_alarms') || 'null') || [
-      { id: 'al-1', time: '07:00', label: 'Morning Routine', tone: 'reflection', enabled: true },
+      { id: 'al-1', time: '07:00', label: 'Morning Routine', tone: 'radar', enabled: true },
       { id: 'al-2', time: '08:30', label: 'Standup Meeting', tone: 'radar', enabled: true },
-      { id: 'al-3', time: '22:30', label: 'Wind Down', tone: 'chimes', enabled: false }
+      { id: 'al-3', time: '22:30', label: 'Wind Down', tone: 'radar', enabled: false }
     ];
 
-    let alarmAudioLoopTimer = null;
     let activeRingingAlarm = null;
     let lastTriggeredMinute = '';
 
@@ -5712,59 +5629,36 @@
       localStorage.setItem('aetheros_alarms', JSON.stringify(alarmsList));
     }
 
-    function playAppleAlarmTone(toneKey, loop = false) {
+    function playAppleAlarmTone(toneKey = 'radar', loop = false) {
       stopAlarmAudio();
-      initWebAudio();
-      const tone = APPLE_ALARM_TONES[toneKey] || APPLE_ALARM_TONES.radar;
-
-      const scheduleSequence = () => {
-        if (!audioCtx) return;
-        let offset = 0;
-        tone.pattern.forEach(step => {
-          if (step.f > 0) {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = step.type || 'sine';
-            osc.frequency.setValueAtTime(step.f, audioCtx.currentTime + offset);
-
-            gain.gain.setValueAtTime(0.001, audioCtx.currentTime + offset);
-            gain.gain.exponentialRampToValueAtTime(step.g, audioCtx.currentTime + offset + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + step.d);
-
-            osc.connect(gain);
-            gain.connect(masterGainNode);
-            osc.start(audioCtx.currentTime + offset);
-            osc.stop(audioCtx.currentTime + offset + step.d + 0.02);
-          }
-          offset += step.d;
-        });
-        return offset * 1000;
-      };
-
-      const totalMs = scheduleSequence();
       const stopBtn = document.getElementById('stopPreviewBtn');
       if (stopBtn) stopBtn.classList.remove('hidden');
 
-      if (loop) {
-        alarmAudioLoopTimer = setInterval(scheduleSequence, Math.max(600, totalMs));
-      } else {
-        alarmAudioLoopTimer = setTimeout(() => {
-          if (stopBtn) stopBtn.classList.add('hidden');
-        }, totalMs + 100);
-      }
+      alarmAudioPlayer.src = 'iphonealarm.mp3';
+      alarmAudioPlayer.loop = loop;
+      alarmAudioPlayer.currentTime = 0;
+      alarmAudioPlayer.volume = Math.max(0, Math.min(1, OSState.volume / 100));
+
+      alarmAudioPlayer.onended = () => {
+        if (!loop && stopBtn) stopBtn.classList.add('hidden');
+      };
+
+      alarmAudioPlayer.play().catch(() => {
+        if (stopBtn) stopBtn.classList.add('hidden');
+      });
     }
 
     function stopAlarmAudio() {
-      clearInterval(alarmAudioLoopTimer);
-      clearTimeout(alarmAudioLoopTimer);
-      alarmAudioLoopTimer = null;
+      try {
+        alarmAudioPlayer.pause();
+        alarmAudioPlayer.currentTime = 0;
+      } catch (e) {}
       const stopBtn = document.getElementById('stopPreviewBtn');
       if (stopBtn) stopBtn.classList.add('hidden');
     }
 
     function initClockApp() {
       renderWorldClocks();
-      renderAlarmToneChips();
       renderAlarmsList();
     }
 
@@ -5806,13 +5700,7 @@
     }
 
     function renderAlarmToneChips() {
-      const box = document.getElementById('alarmToneChips');
-      if (!box) return;
-      box.innerHTML = Object.entries(APPLE_ALARM_TONES).map(([key, tone]) => `
-        <button onclick="playAppleAlarmTone('${key}', false)" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-amber-500/25 hover:text-amber-300 text-[11px] font-semibold shrink-0 transition flex items-center gap-1">
-          <span>♪</span><span>${tone.name}</span>
-        </button>
-      `).join('');
+      // Single Radar sound ("iphonealarm.mp3") active
     }
 
     function renderAlarmsList() {
@@ -5824,12 +5712,11 @@
       }
 
       container.innerHTML = alarmsList.map(al => {
-        const toneName = APPLE_ALARM_TONES[al.tone]?.name || 'Radar';
         return `
           <div class="py-3.5 flex items-center justify-between gap-3">
             <div class="${al.enabled ? 'opacity-100' : 'opacity-45'} transition">
               <div class="text-3xl font-light tracking-tight tabular-nums">${al.time}</div>
-              <div class="text-xs text-white/75 mt-0.5">${al.label} • <span class="text-amber-400">${toneName}</span></div>
+              <div class="text-xs text-white/75 mt-0.5">${al.label} • <span class="text-amber-400">Radar</span></div>
             </div>
             <div class="flex items-center gap-2.5">
               <button onclick="deleteAlarm('${al.id}')" class="w-7 h-7 rounded-full bg-white/5 hover:bg-rose-500/25 text-white/50 hover:text-rose-400 text-xs flex items-center justify-center transition" title="Delete Alarm">✕</button>
@@ -5871,20 +5758,18 @@
     }
 
     function previewSelectedAlarmSound() {
-      const key = document.getElementById('alarmSoundSelect').value;
-      playAppleAlarmTone(key, false);
+      playAppleAlarmTone('radar', false);
     }
 
     function saveNewAlarm() {
       const time = document.getElementById('alarmTimeInput').value || '07:30';
       const label = document.getElementById('alarmLabelInput').value.trim() || 'Alarm';
-      const tone = document.getElementById('alarmSoundSelect').value || 'radar';
 
       alarmsList.push({
         id: 'al-' + Date.now(),
         time,
         label,
-        tone,
+        tone: 'radar',
         enabled: true
       });
       alarmsList.sort((a, b) => a.time.localeCompare(b.time));
@@ -5897,9 +5782,8 @@
     function testTriggerAlarmNow() {
       const time = document.getElementById('alarmTimeInput').value || '07:30';
       const label = document.getElementById('alarmLabelInput').value.trim() || 'Wake Up';
-      const tone = document.getElementById('alarmSoundSelect').value || 'radar';
       closeAlarmModal();
-      triggerAlarmRing({ time, label, tone });
+      triggerAlarmRing({ time, label, tone: 'radar' });
     }
 
     function triggerAlarmRing(alarmObj) {
@@ -5907,16 +5791,15 @@
       if (OSState.isSleeping) wakeScreen();
 
       activeRingingAlarm = alarmObj;
-      const toneName = APPLE_ALARM_TONES[alarmObj.tone]?.name || 'Radar';
       document.getElementById('ringingAlarmTime').textContent = alarmObj.time;
       document.getElementById('ringingAlarmLabel').textContent = alarmObj.label;
-      document.getElementById('ringingAlarmTone').textContent = `♪ ${toneName}`;
+      document.getElementById('ringingAlarmTone').textContent = '♪ Radar';
 
       const overlay = document.getElementById('alarmRingingOverlay');
       overlay.classList.remove('hidden');
       overlay.classList.add('flex');
 
-      playAppleAlarmTone(alarmObj.tone, true);
+      playAppleAlarmTone('radar', true);
     }
 
     function dismissRingingAlarm() {
@@ -6065,9 +5948,8 @@
           document.getElementById('clockTimerBigDisplay').textContent = formatHMS(clockTimerRemainingSecs);
 
           if (clockTimerRemainingSecs === 0) {
-            const toneKey = document.getElementById('clockTimerToneSelect').value || 'radar';
             cancelClockTimer();
-            triggerAlarmRing({ time: 'Timer Done', label: 'Countdown Complete', tone: toneKey });
+            triggerAlarmRing({ time: 'Timer Done', label: 'Countdown Complete', tone: 'radar' });
           }
         }, 1000);
       } else {
